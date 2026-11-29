@@ -453,14 +453,22 @@ try {
   var src = '(' + engineFactory.toString() + ')';
   var code = 'var E=' + src + '();onmessage=function(e){var d=e.data;postMessage({id:d.id,m:E.bestMove(d.pos,d.level)});};';
   worker = new Worker(URL.createObjectURL(new Blob([code], { type:'text/javascript' })));
-  worker.onmessage = function(e){ var cb = pending[e.data.id]; delete pending[e.data.id]; if (cb) cb(e.data.m); };
-  worker.onerror = function(){ worker = null; };
+  worker.onmessage = function(e){ var j = pending[e.data.id]; delete pending[e.data.id]; if (j) j.cb(e.data.m); };
+  worker.onerror = function(){ worker = null; flushPending(); };
 } catch(e){ worker = null; }
 var askSeq = 0;
+function flushPending(){ // se il Worker non risponde, calcola sul thread principale
+  Object.keys(pending).forEach(function(id){ var j = pending[id]; delete pending[id]; j.cb(E.bestMove(j.pos, j.level)); });
+}
 function think(pos, level, cb){
-  var id = ++askSeq;
-  if (worker){ pending[id] = cb; worker.postMessage({ id:id, pos:E.clonePos(pos), level:level }); }
-  else setTimeout(function(){ cb(E.bestMove(pos, level)); }, 30);
+  var id = ++askSeq, job = { cb:cb, pos:E.clonePos(pos), level:level };
+  if (worker){
+    pending[id] = job;
+    try { worker.postMessage({ id:id, pos:job.pos, level:level }); } catch(e){ worker = null; }
+    setTimeout(function(){ if (pending[id]){ worker = null; flushPending(); } }, 8000);
+    if (!worker) setTimeout(flushPending, 30);
+  }
+  else setTimeout(function(){ cb(E.bestMove(job.pos, level)); }, 30);
 }
 function afterMove(){
   if (!G) return;
