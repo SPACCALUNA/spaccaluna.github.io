@@ -137,6 +137,16 @@ h1,.title,.btn,.pname{font-family:'Russo One',system-ui,sans-serif}
 .promoRow button{width:64px;height:64px;border-radius:14px;background:rgba(143,214,255,.08);box-shadow:inset 0 0 0 1px rgba(143,214,255,.3);padding:6px}
 .promoRow button:hover{background:rgba(255,201,51,.16)}
 .promoRow svg{width:100%;height:100%}
+.inp{width:100%;font:16px system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid rgba(143,214,255,.35);background:rgba(0,0,0,.3);color:var(--ink);outline:none}
+.inp:focus{border-color:var(--gold2)}
+.inp.code{text-transform:uppercase;letter-spacing:.3em;font-family:'Russo One',monospace;text-align:center}
+.joinRow{display:flex;gap:8px}.joinRow .inp{flex:1;min-width:0}.joinRow .btn{flex:none;padding:12px 16px}
+.or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:12px}.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+.msg{font-size:13px;color:#ffb3a8;text-align:center;min-height:0}.msg:empty{display:none}
+.bigCode{font-family:'Russo One',monospace;font-size:44px;letter-spacing:.25em;color:var(--gold1);margin:0;padding-left:.25em}
+.link{font-size:12px;color:var(--sky);word-break:break-all}
+.odot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5fe07a;box-shadow:0 0 6px #5fe07a;margin-left:6px;vertical-align:middle}
+.odot.off{background:#777;box-shadow:none}
 .overTitle{font-family:'Russo One',sans-serif;font-size:30px;margin:0;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .overSub{color:var(--dim);margin:0}
 .row{display:flex;gap:10px;width:100%}.row .btn{flex:1}
@@ -183,13 +193,24 @@ h1,.title,.btn,.pname{font-family:'Russo One',system-ui,sans-serif}
 
   <div class="card">
     <button id="btnResume" class="btn ghost hide">▶ Continua la partita</button>
+    <button id="btnResumeOn" class="btn ghost hide">▶ Torna alla partita online</button>
     <div class="label">Modalità</div>
-    <div class="seg" id="segMode"><button data-v="cpu" class="on">Contro la CPU</button><button data-v="2p">2 Giocatori</button></div>
+    <div class="seg" id="segMode"><button data-v="cpu" class="on">Contro la CPU</button><button data-v="2p">2 Giocatori</button><button data-v="online">Online</button></div>
     <div id="cpuOpts" style="display:flex;flex-direction:column;gap:14px">
       <div class="label">Difficoltà</div>
       <div class="seg" id="segLevel"><button data-v="0">Facile</button><button data-v="1" class="on">Medio</button><button data-v="2">Difficile</button></div>
       <div class="label">Il tuo colore</div>
       <div class="seg" id="segColor"><button data-v="w" class="on">Oro</button><button data-v="b">Argento</button><button data-v="r">Casuale</button></div>
+    </div>
+    <div id="onOpts" style="display:none;flex-direction:column;gap:14px">
+      <div class="label">Il tuo nome</div>
+      <input id="onName" class="inp" maxlength="16" placeholder="Come ti chiami?" autocomplete="off">
+      <div class="label">Il tuo colore</div>
+      <div class="seg" id="segOnColor"><button data-v="w" class="on">Oro</button><button data-v="b">Argento</button><button data-v="r">Casuale</button></div>
+      <button id="btnCreate" class="btn gold">Crea partita</button>
+      <div class="or">oppure entra nella partita di un amico</div>
+      <div class="joinRow"><input id="onCode" class="inp code" maxlength="5" placeholder="CODICE" autocomplete="off"><button id="btnJoin" class="btn ghost">Entra</button></div>
+      <div class="msg" id="onMsg"></div>
     </div>
     <button id="btnPlay" class="btn gold">Gioca</button>
   </div>
@@ -229,12 +250,34 @@ h1,.title,.btn,.pname{font-family:'Russo One',system-ui,sans-serif}
   <div class="copy" style="margin-top:-8px">© 2026 SPACCALUNA Games · Scacchi Lunari</div>
 </div></div>
 
+<div id="wait" class="modal hide"><div class="card">
+  <div class="label" style="margin:0">Partita creata</div>
+  <p class="bigCode" id="waitCode"></p>
+  <p class="overSub">Manda il codice o il link al tuo amico: deve aprire Scacchi Lunari, scegliere <b>Online</b> e inserire il codice.</p>
+  <div class="link" id="waitLink"></div>
+  <button class="btn ghost" id="wCopy" style="width:100%">Copia il link</button>
+  <p class="overSub" style="display:flex;align-items:center;gap:8px"><span class="think"><i></i><i></i><i></i></span> In attesa dell'avversario…</p>
+  <button class="btn ghost" id="wCancel" style="width:100%;padding:10px;font-size:14px">Annulla la partita</button>
+</div></div>
+
+<div id="leave" class="modal hide"><div class="card">
+  <h2 class="overTitle" style="font-size:24px">Partita online</h2>
+  <p class="overSub">Se torni al menu puoi rientrare quando vuoi con «Torna alla partita online».</p>
+  <button class="btn ghost" id="lMenu" style="width:100%">Torna al menu</button>
+  <button class="btn ghost" id="lResign" style="width:100%;color:#ffb3a8">Abbandona (perdi la partita)</button>
+  <button class="btn gold" id="lStay" style="width:100%">Continua a giocare</button>
+</div></div>
+
 <div id="ghost" class="hide"></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
 <script src="logo.js"></script>
 <script src="engine.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 (function(){
 'use strict';
@@ -279,7 +322,7 @@ function newGame(mode, level, human){
   sel = -1; hintMv = null; overShown = false; reqId++; busy = false;
   save(); render(); afterMove();
 }
-function save(){ if (G) lsSet(SAVE, { mode:G.mode, level:G.level, human:G.human, flipped:flipped,
+function save(){ if (G && G.mode === 'online') return; if (G) lsSet(SAVE, { mode:G.mode, level:G.level, human:G.human, flipped:flipped,
   moves:G.hist.map(function(h){ return [h.m.f, h.m.t, h.m.pr]; }) }); }
 function loadSaved(){
   var s = lsGet(SAVE); if (!s || !s.moves) return false;
@@ -387,6 +430,8 @@ function capsFor(side){ // pezzi avversari catturati da "side"
 function barHTML(side){
   var name = sideName(side);
   if (G.mode === 'cpu') name = side === G.human ? 'Tu · ' + name : 'CPU · ' + ['Facile','Medio','Difficile'][G.level];
+  if (G.mode === 'online') name = esc(side === G.human ? 'Tu · ' + name : (ON.oppName || 'Avversario') + ' · ' + name) +
+    (side !== G.human ? '<span class="odot' + (ON.oppOnline ? '' : ' off') + '" title="' + (ON.oppOnline ? 'Collegato' : 'Non collegato') + '"></span>' : '');
   var thinking = busy && G.pos.turn === side && G.mode === 'cpu' && side !== G.human;
   return '<svg class="pdot" viewBox="0 0 100 100"><use href="#s-k" class="' + (side === 'w' ? 'pw' : 'pb') + '"/></svg>' +
     '<span class="pname">' + name + '</span><span class="caps">' + capsFor(side) + '</span>' +
@@ -400,10 +445,13 @@ function renderBars(){
   });
   var st = $('status'), p = G.pos;
   if (G.over){
-    st.innerHTML = G.over.type === 'mate' ? 'Scacco matto! Vince <b>' + sideName(G.over.winner) + '</b>' : 'Patta · ' + G.over.why;
+    st.innerHTML = G.over.type === 'mate' ? 'Scacco matto! Vince <b>' + sideName(G.over.winner) + '</b>' :
+      G.over.type === 'resign' ? sideName(G.over.loser) + ' abbandona · Vince <b>' + sideName(G.over.winner) + '</b>' : 'Patta · ' + G.over.why;
   } else {
     var chk = E.inCheck(p, p.turn);
-    var who = G.mode === 'cpu' ? (p.turn === G.human ? 'Tocca a te' : 'La CPU sta pensando…') : 'Tocca a <b>' + sideName(p.turn) + '</b>';
+    var who = G.mode === 'cpu' ? (p.turn === G.human ? 'Tocca a te' : 'La CPU sta pensando…') :
+      G.mode === 'online' ? (p.turn === G.human ? 'Tocca a te' : 'Aspetta la mossa di ' + esc(ON.oppName || 'avversario') + '…') :
+      'Tocca a <b>' + sideName(p.turn) + '</b>';
     st.innerHTML = (chk ? '<b>Scacco!</b> ' : '') + who;
   }
 }
@@ -417,8 +465,8 @@ function renderMoves(){
   el.scrollLeft = el.scrollWidth; el.scrollTop = el.scrollHeight;
 }
 function renderControls(){
-  $('cUndo').disabled = !G.hist.length || (G.mode === 'cpu' && !G.hist.some(function(h, i){ return (i % 2 === 0) === (G.human === 'w'); }));
-  $('cHint').disabled = !isHumanTurn() || busy;
+  $('cUndo').disabled = G.mode === 'online' || !G.hist.length || (G.mode === 'cpu' && !G.hist.some(function(h, i){ return (i % 2 === 0) === (G.human === 'w'); }));
+  $('cHint').disabled = G.mode === 'online' || !isHumanTurn() || busy;
   $('sndWaves').style.display = pref.sound ? '' : 'none';
 }
 
@@ -505,7 +553,9 @@ function tryMove(f, t){
 }
 function commit(m){
   sel = -1; hintMv = null;
-  applyMove(m); save(); render(true); afterMove();
+  applyMove(m); save(); render(true);
+  if (G.mode === 'online') sendMove(m);
+  afterMove();
 }
 boardEl.addEventListener('pointerdown', function(e){
   if (!G || !isHumanTurn() || busy) return;
@@ -575,7 +625,10 @@ $('cSound').onclick = function(){
   if (window.SpaccalunaLogo && SpaccalunaLogo.setAudio) SpaccalunaLogo.setAudio(pref.sound);
   renderControls(); toast(pref.sound ? 'Suono attivo' : 'Suono disattivato'); SFX.click();
 };
-$('cMenu').onclick = function(){ reqId++; busy = false; showMenu(); };
+$('cMenu').onclick = function(){
+  if (G && G.mode === 'online' && !G.over){ $('leave').classList.remove('hide'); return; }
+  reqId++; busy = false; if (G && G.mode === 'online') onlineLeave(); showMenu();
+};
 
 /* ---------- Fine partita ---------- */
 function showOver(){
@@ -585,13 +638,210 @@ function showOver(){
     if (G.mode === 'cpu'){ var won = o.winner === G.human; t = won ? 'Hai vinto!' : 'Hai perso'; (won ? SFX.win : SFX.lose)(); }
     else { t = 'Vince ' + sideName(o.winner) + '!'; SFX.win(); }
     s = 'Scacco matto in ' + Math.ceil(G.hist.length / 2) + ' mosse';
+  } else if (o.type === 'resign'){
+    var w2 = o.winner === G.human; t = G.mode === 'online' ? (w2 ? 'Hai vinto!' : 'Hai perso') : 'Vince ' + sideName(o.winner) + '!';
+    s = (G.mode === 'online' && w2 ? (ON.oppName || 'L\'avversario') : sideName(o.loser)) + ' ha abbandonato'; (w2 ? SFX.win : SFX.lose)();
   } else { t = 'Patta'; s = o.why; SFX.draw(); }
+  if (o.type === 'mate' && G.mode === 'online'){ var w3 = o.winner === G.human; t = w3 ? 'Hai vinto!' : 'Hai perso'; }
+  $('oAgain').textContent = 'Rivincita'; $('oAgain').disabled = false;
   $('overTitle').textContent = t; $('overSub').textContent = s;
   $('over').classList.remove('hide');
 }
-$('oAgain').onclick = function(){ $('over').classList.add('hide'); var h = G.human; if (G.mode==='cpu' && pref.color==='r') h = Math.random()<.5?'w':'b'; newGame(G.mode, G.level, h); };
-$('oMenu').onclick = function(){ $('over').classList.add('hide'); showMenu(); };
+$('oAgain').onclick = function(){
+  if (G.mode === 'online'){ askRematch(); return; }
+  $('over').classList.add('hide'); var h = G.human; if (G.mode==='cpu' && pref.color==='r') h = Math.random()<.5?'w':'b'; newGame(G.mode, G.level, h); };
+$('oMenu').onclick = function(){ $('over').classList.add('hide'); if (G && G.mode === 'online') onlineLeave(true); showMenu(); };
 $('oLook').onclick = function(){ $('over').classList.add('hide'); };
+
+/* ---------- Online (Firebase Realtime Database) ---------- */
+var ONSAVE = 'scacchi-lunari-online';
+var ON = { db:null, auth:null, ref:null, code:null, data:null, oppName:'', oppOnline:false, round:-1, sending:false };
+var PID = lsGet('scacchi-lunari-pid');
+if (!PID){ PID = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); lsSet('scacchi-lunari-pid', PID); }
+function esc(x){ return String(x).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function opp(c){ return c === 'w' ? 'b' : 'w'; }
+function onMsg(t){ $('onMsg').textContent = t || ''; }
+function fbReady(){
+  if (ON.db) return true;
+  if (!window.firebase || !window.FIREBASE_CONFIG) return false;
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+    ON.db = firebase.database();
+    ON.auth = (firebase.auth ? firebase.auth().signInAnonymously().catch(function(){}) : Promise.resolve());
+    return true;
+  } catch(e){ ON.db = null; return false; }
+}
+function myName(){ var n = ($('onName').value || '').trim().slice(0, 16); return n || 'Giocatore'; }
+function genCode(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i=0; i<5; i++) s += A[Math.floor(Math.random()*A.length)]; return s; }
+function gameRef(code){ return ON.db.ref('scacchi-lunari/partite/' + code); }
+function tok(m){ return m.f + '.' + m.t + (m.pr ? '.' + m.pr.toLowerCase() : ''); }
+
+function createGame(tries){
+  if (!fbReady()){ onMsg('Gioco online non disponibile: manca la configurazione Firebase.'); return; }
+  tries = tries || 0; onMsg('');
+  var name = myName(); pref.onname = name; lsSet(PREF, pref);
+  var col = pref.oncolor === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pref.oncolor;
+  var code = genCode(), ref = gameRef(code);
+  $('btnCreate').disabled = true;
+  ON.auth.then(function(){
+    return ref.transaction(function(cur){
+      if (cur !== null) return; // codice già usato
+      return { creata: firebase.database.ServerValue.TIMESTAMP, host: PID, hostName: name, hostColor: col,
+               guest: '', guestName: '', mosse: '', round: 0, stato: 'attesa' };
+    });
+  }).then(function(r){
+    $('btnCreate').disabled = false;
+    if (!r.committed){ if (tries < 4) createGame(tries + 1); else onMsg('Non riesco a creare la partita, riprova.'); return; }
+    listen(code);
+    $('waitCode').textContent = code;
+    $('waitLink').textContent = inviteLink(code);
+    $('wait').classList.remove('hide');
+  }).catch(function(e){ $('btnCreate').disabled = false; onMsg('Connessione non riuscita (' + (e && e.code || 'errore') + '). Controlla internet e le regole del database.'); });
+}
+function inviteLink(code){ return location.href.split(/[?#]/)[0] + '?partita=' + code; }
+
+function joinGame(code){
+  if (!fbReady()){ onMsg('Gioco online non disponibile: manca la configurazione Firebase.'); return; }
+  code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 5){ onMsg('Il codice ha 5 caratteri.'); return; }
+  onMsg('Mi collego…');
+  var name = myName(), ref = gameRef(code), result = null;
+  pref.onname = name; lsSet(PREF, pref);
+  ON.auth.then(function(){ return ref.once('value'); }).then(function(snap){
+    var d = snap.val();
+    if (!d){ result = 'none'; return null; }
+    if (d.host === PID || d.guest === PID){ result = 'ok'; return null; }
+    if (d.guest){ result = 'full'; return null; }
+    return ref.transaction(function(cur){
+      if (cur === null) return null;
+      if (cur.host === PID || cur.guest === PID) return cur;
+      if (cur.guest) return; // occupata
+      cur.guest = PID; cur.guestName = name; cur.stato = 'gioco';
+      return cur;
+    }).then(function(r){
+      var v = r.snapshot.val();
+      result = v && (v.host === PID || v.guest === PID) ? 'ok' : (v ? 'full' : 'none');
+    });
+  }).then(function(){
+    if (result === 'ok'){ onMsg(''); listen(code); }
+    else onMsg(result === 'full' ? 'Questa partita ha già due giocatori.' : 'Nessuna partita con questo codice.');
+  }).catch(function(e){ onMsg('Connessione non riuscita (' + (e && e.code || 'errore') + ').'); });
+}
+
+function listen(code){
+  if (ON.ref) ON.ref.off();
+  ON.code = code; ON.ref = gameRef(code); ON.round = -1; ON.data = null;
+  lsSet(ONSAVE, { code: code });
+  var pres = ON.ref.child('presenza/' + PID);
+  pres.set(true).catch(function(){}); pres.onDisconnect().remove();
+  ON.ref.on('value', function(snap){ onData(snap.val()); }, function(e){ toast('Connessione persa'); });
+}
+
+function onData(d){
+  ON.data = d;
+  if (!d){ // partita cancellata
+    $('wait').classList.add('hide');
+    if (G && G.mode === 'online' && G.code === ON.code && !G.over){ toast('La partita è stata chiusa'); }
+    onlineLeave(true); return;
+  }
+  var isHost = d.host === PID, isGuest = d.guest === PID;
+  if (!isHost && !isGuest){ toast('Non fai parte di questa partita'); onlineLeave(true); return; }
+  var myColor = isHost ? d.hostColor : opp(d.hostColor);
+  ON.oppName = isHost ? (d.guestName || '') : (d.hostName || '');
+  var oppId = isHost ? d.guest : d.host;
+  ON.oppOnline = !!(oppId && d.presenza && d.presenza[oppId]);
+  if (d.stato === 'attesa'){ return; }
+  $('wait').classList.add('hide');
+  // nuova partita o rivincita
+  if (!G || G.mode !== 'online' || G.code !== ON.code || ON.round !== d.round){
+    var first = ON.round === -1;
+    ON.round = d.round;
+    G = { mode:'online', level:0, human:myColor, code:ON.code, pos:E.newPos(), hist:[], keys:[], over:null };
+    G.keys.push(E.key(G.pos));
+    flipped = myColor === 'b'; sel = -1; hintMv = null; overShown = false; reqId++; busy = false;
+    $('over').classList.add('hide'); $('menu').classList.add('hide'); $('game').classList.remove('hide');
+    if (first) { toast(isHost ? (ON.oppName || 'L\'avversario') + ' è entrato!' : 'Sei dentro! Giochi con ' + (myColor === 'w' ? 'l\'Oro' : 'l\'Argento')); SFX.check(); }
+    else toast('Rivincita! Ora giochi con ' + (myColor === 'w' ? 'l\'Oro' : 'l\'Argento'));
+  }
+  syncMoves(d.mosse || '');
+  if (d.resa && !G.over){ G.over = { type:'resign', loser:d.resa, winner:opp(d.resa) }; render(); setTimeout(showOver, 400); }
+  if (d.rivincita && G.over){
+    if (d.rivincita[G.human]) { $('oAgain').textContent = 'In attesa di ' + (ON.oppName || 'avversario') + '…'; $('oAgain').disabled = true; }
+    else if (d.rivincita[opp(G.human)]) $('oAgain').textContent = 'Accetta la rivincita';
+    if (isHost && d.rivincita.w && d.rivincita.b) startRematch();
+  }
+  renderBars();
+}
+
+function syncMoves(str){
+  var toks = str ? str.split(' ') : [], mine = G.hist.map(function(h){ return tok(h.m); });
+  var prefixOk = true;
+  for (var i=0; i<Math.min(toks.length, mine.length); i++) if (toks[i] !== mine[i]) { prefixOk = false; break; }
+  if (!prefixOk || toks.length < mine.length){
+    if (ON.sending && prefixOk && toks.length === mine.length - 1) return; // la mia mossa sta arrivando
+    G.pos = E.newPos(); G.hist = []; G.keys = [E.key(G.pos)]; G.over = null; mine = [];
+  }
+  var added = 0;
+  for (var j=mine.length; j<toks.length; j++){
+    var a = toks[j].split('.'), mv = findMove(+a[0], +a[1], a[2] || '');
+    if (!mv){ console.warn('mossa non valida', toks[j]); break; }
+    applyMove(mv, j < toks.length - 1); added++;
+  }
+  if (added || !prefixOk){ sel = -1; render(added === 1); if (G.over && !overShown) setTimeout(showOver, 650); }
+}
+
+function sendMove(m){
+  if (!ON.ref) return;
+  var expected = G.hist.length - 1, t = tok(m);
+  ON.sending = true;
+  ON.ref.child('mosse').transaction(function(cur){
+    var arr = cur ? cur.split(' ') : [];
+    if (arr.length !== expected) return; // non sincronizzato: annulla
+    arr.push(t); return arr.join(' ');
+  }).then(function(r){
+    ON.sending = false;
+    if (!r.committed){ toast('Mossa non inviata, risincronizzo'); if (ON.data) { G.hist = []; syncMoves(ON.data.mosse || ''); render(); } }
+  }).catch(function(){ ON.sending = false; toast('Mossa non inviata: controlla la connessione'); if (ON.data) syncMoves(ON.data.mosse || ''); render(); });
+}
+
+function askRematch(){
+  if (!ON.ref) return;
+  $('oAgain').disabled = true; $('oAgain').textContent = 'In attesa di ' + (ON.oppName || 'avversario') + '…';
+  ON.ref.child('rivincita/' + G.human).set(true).catch(function(){ $('oAgain').disabled = false; toast('Connessione non riuscita'); });
+}
+function startRematch(){
+  ON.ref.transaction(function(cur){
+    if (!cur || !cur.rivincita || !cur.rivincita.w || !cur.rivincita.b) return;
+    cur.mosse = ''; cur.round = (cur.round || 0) + 1; cur.hostColor = opp(cur.hostColor);
+    cur.rivincita = null; cur.resa = null; return cur;
+  }).catch(function(){});
+}
+function onlineLeave(forget){
+  if (ON.ref){ ON.ref.child('presenza/' + PID).remove().catch(function(){}); ON.ref.off(); }
+  ON.ref = null; ON.data = null; ON.round = -1;
+  if (forget){ try { localStorage.removeItem(ONSAVE); } catch(e){} }
+  if (G && G.mode === 'online'){ G = null; loadSaved(); if (G && G.over) G = null; }
+}
+$('btnCreate').onclick = function(){ actx(); SFX.click(); createGame(); };
+$('btnJoin').onclick = function(){ actx(); SFX.click(); joinGame($('onCode').value); };
+$('onCode').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('btnJoin').onclick(); });
+$('onName').value = pref.onname || '';
+$('wCopy').onclick = function(){
+  var l = inviteLink(ON.code);
+  try { navigator.clipboard.writeText(l).then(function(){ toast('Link copiato'); }, function(){ toast('Copia il link qui sopra'); }); }
+  catch(e){ toast('Copia il link qui sopra'); }
+};
+$('wCancel').onclick = function(){
+  $('wait').classList.add('hide');
+  if (ON.ref){ var r = ON.ref; onlineLeave(true); r.remove().catch(function(){}); }
+};
+$('lStay').onclick = function(){ $('leave').classList.add('hide'); };
+$('lMenu').onclick = function(){ $('leave').classList.add('hide'); onlineLeave(false); showMenu(); };
+$('lResign').onclick = function(){
+  $('leave').classList.add('hide');
+  if (ON.ref && G && !G.over) ON.ref.child('resa').set(G.human).catch(function(){ toast('Connessione non riuscita'); });
+};
+$('btnResumeOn').onclick = function(){ actx(); var os = lsGet(ONSAVE); if (os && os.code){ pref.onname = pref.onname || 'Giocatore'; joinGame(os.code); } };
 
 /* ---------- Menu ---------- */
 function segInit(id, key, onch){
@@ -605,12 +855,19 @@ function segInit(id, key, onch){
     };
   });
 }
-function syncMode(){ $('cpuOpts').style.display = pref.mode === 'cpu' ? 'flex' : 'none'; }
-segInit('segMode', 'mode', syncMode); segInit('segLevel', 'level'); segInit('segColor', 'color'); syncMode();
+function syncMode(){
+  $('cpuOpts').style.display = pref.mode === 'cpu' ? 'flex' : 'none';
+  $('onOpts').style.display = pref.mode === 'online' ? 'flex' : 'none';
+  $('btnPlay').classList.toggle('hide', pref.mode === 'online');
+  if (pref.mode === 'online' && !fbReady()) onMsg('Il gioco online non è ancora attivo: manca la configurazione Firebase (file firebase-config.js).');
+}
+if (!pref.oncolor) pref.oncolor = 'w';
+segInit('segMode', 'mode', syncMode); segInit('segLevel', 'level'); segInit('segColor', 'color'); segInit('segOnColor', 'oncolor');
 function showMenu(){
   $('game').classList.add('hide'); $('menu').classList.remove('hide');
   var s = lsGet(SAVE);
-  $('btnResume').classList.toggle('hide', !(s && s.moves && s.moves.length && !(G && G.over)));
+  $('btnResume').classList.toggle('hide', !(s && s.moves && s.moves.length && !(G && G.over && G.mode !== 'online')));
+  var os = lsGet(ONSAVE); $('btnResumeOn').classList.toggle('hide', !(os && os.code && fbReady()));
 }
 $('btnPlay').onclick = function(){
   actx();
@@ -620,7 +877,7 @@ $('btnPlay').onclick = function(){
 };
 $('btnResume').onclick = function(){
   actx();
-  if (!G || G.over) loadSaved();
+  if (!G || G.over || G.mode === 'online') loadSaved();
   $('menu').classList.add('hide'); $('game').classList.remove('hide');
   render(); if (G.over) showOver(); else afterMove();
 };
@@ -633,7 +890,12 @@ addEventListener('keydown', function(e){
 if (window.SpaccalunaLogo && SpaccalunaLogo.setAudio && !pref.sound) SpaccalunaLogo.setAudio(false);
 loadSaved();
 if (G && G.over){ G = null; }
-SpaccalunaLogo.play({ onEnd: showMenu });
+syncMode();
+SpaccalunaLogo.play({ onEnd: function(){
+  showMenu();
+  var m = /[?&#]partita=([A-Za-z0-9]{5})/.exec(location.href); // link d'invito
+  if (m){ pref.mode = 'online'; segInit('segMode', 'mode', syncMode); syncMode(); $('onCode').value = m[1].toUpperCase(); if (fbReady()) joinGame(m[1].toUpperCase()); }
+} });
 
 window.__SL = { get G(){ return G; }, E:E }; // per i test
 })();
