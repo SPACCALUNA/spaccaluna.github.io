@@ -4,10 +4,9 @@
   "richiedeMotore": 2,
   "impronta": "b6f0fb151cb72652",
   "avviso": {
-    "id": "bando-gdf-1640",
-    "testo": "Uscito il bando GdF per 1.640 Allievi Finanzieri: domande entro il 2 gennaio, preselezione dal 21 gennaio. Allenati subito!",
-    "link": "https://concorsi.gdf.gov.it",
-    "linkTesto": "Portale Concorsi GdF",
+    "id": "bando-gdf-1640b",
+    "testo": "Uscito il bando GdF per 1.640 Allievi Finanzieri: domande entro il 2 gennaio, preselezione dal 21 gennaio. Allenati subito qui nell'app!",
+    "concorso": "gdf-allievi-finanzieri",
     "scadenza": "2027-01-21"
   }
 }
