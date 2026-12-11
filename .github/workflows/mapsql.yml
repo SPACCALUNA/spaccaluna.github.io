@@ -1,0 +1,37 @@
+name: Aggiorna map.sql
+
+on:
+  schedule:
+    # due volte al giorno (orari UTC): se il file non è cambiato non salva niente
+    - cron: '20 0 * * *'
+    - cron: '20 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mapsql
+  cancel-in-progress: false
+
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scarica i map.sql
+        run: python3 strumenti/scarica_mapsql.py
+
+      - name: Salva nel sito
+        run: |
+          git config user.name "spaccaluna-bot"
+          git config user.email "spaccaluna-bot@users.noreply.github.com"
+          git add travian/dati
+          if git diff --cached --quiet; then
+            echo "Nessun dato nuovo"
+          else
+            git commit -m "Dati Travian del $(date -u +%F)"
+            git pull --rebase
+            git push
+          fi
