@@ -1,0 +1,5 @@
+{
+  "servers": [
+    {"id": "finals", "host": "finals.travian.com", "name": "Finals (finals.travian.com)"}
+  ]
+}
