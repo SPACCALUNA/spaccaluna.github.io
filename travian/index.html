@@ -432,6 +432,8 @@ details{font-size:14px;color:var(--dim)}details summary{cursor:pointer;color:var
         <div><label for="iTs">Piazza del torneo</label><input id="iTs" type="number" min="0" max="20" value="0"></div>
         <div><label for="iBo">Stivali eroe %</label><input id="iBo" type="number" min="0" max="75" step="25" value="0"></div>
       </div>
+      <button type="button" class="btn" id="iGo" style="width:100%;margin-top:14px;font-size:17px;padding:14px">Cerca inattivi</button>
+      <p class="note" id="iGoN" style="margin:6px 0 0">Imposta posizione e filtri, poi premi «Cerca inattivi».</p>
     </div>
     <div class="card res" id="iOut" aria-live="polite"></div>
   </div>
@@ -1824,11 +1826,22 @@ $('iF1').addEventListener('change', async () => { const f = $('iF1').files[0]; i
 $('iF2').addEventListener('change', async () => { const f = $('iF2').files[0]; if (!f) return; $('iSt').textContent = 'Leggo il file…';
   const arr = parseMapSql(await readFile(f)); if (!arr.length) { $('iSt').innerHTML = '<span class="warn">Questo file non sembra un map.sql di Travian.</span>'; return; }
   IFILE = unpackOld(packOld(arr)); await iBuildHist(); });
-$('iMin').addEventListener('change', () => { IPAGE = 0; iRead(); calcI(); });
+$('iMin').addEventListener('change', iDirty);
 $('iSrv').addEventListener('change', () => { iRead(); iDlSet(); IFILE = null; iRestore(); });
 $('iSrv').addEventListener('input', () => { iRead(); iDlSet(); });
-$('iTr').addEventListener('change', () => { iRead(); calcI(); });
-['iX','iY','iInc','iVmin','iPmin','iPmax','iDmin','iDmax','iCap','iEx','iNat','iUn','iTs','iBo','iDd'].forEach(id => $(id).addEventListener('input', () => { IPAGE = 0; iRead(); if (id === 'iDd' && IFILE) iBuildHist(); else calcI(); }));
+$('iTr').addEventListener('change', e => { I.t = +$('iTr').value; I.u = 0; iFillU(); iDirty(e); });
+let IDIRTY = false, IDD = false;
+function iDirty(e) { IDIRTY = true; if (e && e.target && e.target.id === 'iDd') IDD = true; $('iGo').textContent = 'Cerca inattivi con i nuovi filtri'; $('iGoN').innerHTML = '<span class="warn">Hai cambiato qualcosa: premi «Cerca inattivi» per aggiornare la lista.</span>'; }
+function iSearch() {
+  iRead(); FLT = $('iFlT').value; I.fl = $('iFl').checked;
+  try { localStorage.setItem('sp-travcalc-farm', FLT); localStorage.setItem('sp-travcalc-inat', JSON.stringify(I)); } catch (e) {}
+  IPAGE = 0; ISEL.clear(); INEXT = 0; IDIRTY = false;
+  const b = $('iGo'); b.disabled = true; b.textContent = 'Cerco…'; $('iGoN').textContent = '';
+  setTimeout(async () => { try { if (IDD && IFILE) { IDD = false; await iBuildHist(); } else calcI(); } finally { b.disabled = false; b.textContent = 'Cerca inattivi'; $('iGoN').textContent = 'Lista aggiornata. Se cambi qualcosa, premi di nuovo «Cerca inattivi».'; const o = $('iOut'); if (o && window.innerWidth < 900) o.scrollIntoView({block: 'start', behavior: 'smooth'}); } }, 30);
+}
+['iX','iY','iInc','iVmin','iPmin','iPmax','iDmin','iDmax','iCap','iEx','iNat','iUn','iTs','iBo','iDd'].forEach(id => $(id).addEventListener('input', iDirty));
+['iX','iY','iInc','iVmin','iPmin','iPmax','iDmin','iDmax','iEx','iTs','iBo','iDd'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); iSearch(); } }));
+$('iGo').addEventListener('click', iSearch);
 let IREM = null, DBASE = 'dati/';
 async function iRemoteInit() {
   try {
@@ -1887,8 +1900,8 @@ function farmSet(map, wrap) {
   return FLC;
 }
 $('iFlT').value = FLT; $('iFl').checked = I.fl !== false;
-$('iFlT').addEventListener('input', () => { FLT = $('iFlT').value; try { localStorage.setItem('sp-travcalc-farm', FLT); } catch (e) {} IPAGE = 0; calcI(); });
-$('iFl').addEventListener('change', () => { I.fl = $('iFl').checked; try { localStorage.setItem('sp-travcalc-inat', JSON.stringify(I)); } catch (e) {} IPAGE = 0; calcI(); });
+$('iFlT').addEventListener('input', () => { try { localStorage.setItem('sp-travcalc-farm', $('iFlT').value); } catch (e) {} iDirty(); });
+$('iFl').addEventListener('change', iDirty);
 let IRES = [], ISEL = new Set(), INEXT = 0, IPAGE = 0;
 const iGameHost = () => { if (IREM && I.as) { const sv = IREM.list.find(x => x.id === I.as); if (sv) return String(sv.host).replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); } return iHost(); };
 function calcI() {
