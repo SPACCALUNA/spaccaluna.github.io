@@ -419,6 +419,10 @@ details{font-size:14px;color:var(--dim)}details summary{cursor:pointer;color:var
       <div><label for="iCap">Capitali</label><select id="iCap"><option value="all">Tutte</option><option value="no">Escludi le capitali</option><option value="only">Solo le capitali</option></select></div>
       <div><label for="iEx">Escludi giocatori o alleanze (separati da virgola)</label><input id="iEx" type="text" autocapitalize="off" placeholder="es. Mario, ABC"></div>
       <label class="chk"><input id="iNat" type="checkbox"> Includi i villaggi dei Natar</label>
+      <h3 class="sub">Già nelle liste razzie</h3>
+      <div><label for="iFlT">Incolla la pagina delle liste razzie</label><textarea id="iFlT" rows="3" style="width:100%;margin-top:4px;min-height:72px;font:inherit;font-size:15px;color:var(--ink);background:#120d36;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical" placeholder="In Travian apri Punto di raduno → Lista farm, apri tutte le liste, seleziona tutta la pagina, copia e incolla qui"></textarea></div>
+      <label class="chk"><input id="iFl" type="checkbox"> Nascondi i villaggi già nelle liste</label>
+      <p class="note" id="iFlN" style="margin:0"></p>
       <h3 class="sub">Con quale truppa razzi</h3>
       <div class="two">
         <div><label for="iTr">Popolo</label><select id="iTr"></select></div>
@@ -1733,6 +1737,7 @@ function calcG() {
 
 // --- ricerca inattivi: map.sql ufficiale (un'istantanea al giorno, nessuna lettura del gioco in diretta)
 const MTR = {1: 0, 2: 1, 3: 2, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8};
+const decEnt = s => String(s == null ? '' : s).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 function parseMapSql(txt) {
   const out = [], key = 'INSERT INTO `x_world` VALUES'; let i = txt.indexOf(key);
   while (i >= 0) {
@@ -1747,7 +1752,7 @@ function parseMapSql(txt) {
         if (ch === ')') { f.push(cur.trim()); i++; break; }
         cur += ch;
       }
-      if (f.length >= 11) out.push({x: +f[1], y: +f[2], t: +f[3], vid: +f[4], vn: f[5], uid: +f[6], pn: f[7], aid: +f[8], an: f[9], pop: +f[10], cap: String(f[12] || '').toUpperCase() === 'TRUE'});
+      if (f.length >= 11) out.push({x: +f[1], y: +f[2], t: +f[3], vid: +f[4], vn: decEnt(f[5]), uid: +f[6], pn: decEnt(f[7]), aid: +f[8], an: decEnt(f[9]), pop: +f[10], cap: String(f[12] || '').toUpperCase() === 'TRUE'});
       let j = i; while (j < txt.length && /\s/.test(txt[j])) j++;
       if (txt[j] === ',') { j++; while (j < txt.length && /\s/.test(txt[j])) j++; if (txt[j] === '(') { i = j; continue; } }
       break;
@@ -1761,7 +1766,7 @@ const IDB = (() => { let dbp = null;
   const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('snap', mode), req = fn(t.objectStore('snap')); t.oncomplete = () => res(req && 'result' in req ? req.result : undefined); t.onerror = () => rej(t.error); }));
   return {put: v => tx('readwrite', st => st.put(v)), all: () => tx('readonly', st => st.getAll()), get: k => tx('readonly', st => st.get(k)), del: k => tx('readwrite', st => st.delete(k))};
 })();
-const I = {as: null, srv: '', x: 0, y: 0, inc: 0, vmin: 50, pmin: '', pmax: '', dmin: '', dmax: '', cap: 'all', ex: '', nat: false, t: 6, u: 4, ts: 0, bo: 0, cmp: 'file', dd: 2};
+const I = {fl: true, ps: 25, as: null, srv: '', x: 0, y: 0, inc: 0, vmin: 50, pmin: '', pmax: '', dmin: '', dmax: '', cap: 'all', ex: '', nat: false, t: 6, u: 4, ts: 0, bo: 0, cmp: 'file', dd: 2};
 try { Object.assign(I, JSON.parse(localStorage.getItem('sp-travcalc-inat') || '{}')); } catch (e) {}
 let INOW = null, IOLD = null, INFO = {now: '', old: '', days: 0}, ISNAPS = [];
 const iHost = () => String(I.srv || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
@@ -1818,7 +1823,7 @@ $('iCmp').addEventListener('change', () => { iRead(); iLoadOld(); });
 $('iSrv').addEventListener('change', () => { iRead(); iDlSet(); iRestore(); });
 $('iSrv').addEventListener('input', () => { iRead(); iDlSet(); });
 $('iTr').addEventListener('change', () => { iRead(); calcI(); });
-['iX','iY','iInc','iVmin','iPmin','iPmax','iDmin','iDmax','iCap','iEx','iNat','iUn','iTs','iBo','iDd'].forEach(id => $(id).addEventListener('input', () => { iRead(); if (id === 'iDd' && IOLD && IOLD.fromFile) INFO.days = I.dd; calcI(); }));
+['iX','iY','iInc','iVmin','iPmin','iPmax','iDmin','iDmax','iCap','iEx','iNat','iUn','iTs','iBo','iDd'].forEach(id => $(id).addEventListener('input', () => { IPAGE = 0; iRead(); if (id === 'iDd' && IOLD && IOLD.fromFile) INFO.days = I.dd; calcI(); }));
 let IREM = null, DBASE = 'dati/';
 async function iRemoteInit() {
   try {
@@ -1841,7 +1846,7 @@ async function iRemoteLoad() {
   const base = DBASE + I.as + '/';
   try {
     const idx = await (await fetch(base + 'indice.json', {cache: 'no-store'})).json(), last = await (await fetch(base + 'ultimo.json', {cache: 'no-store'})).json();
-    INOW = last.v.map(a => ({x: a[0], y: a[1], t: a[2], vid: a[3], vn: a[4], uid: a[5], pn: a[6], aid: a[7], an: a[8], pop: a[9], cap: !!a[10]}));
+    INOW = last.v.map(a => ({x: a[0], y: a[1], t: a[2], vid: a[3], vn: decEnt(a[4]), uid: a[5], pn: decEnt(a[6]), aid: a[7], an: decEnt(a[8]), pop: a[9], cap: !!a[10]}));
     INFO = {now: 'dati automatici di ' + dLab(last.date) + ' · ' + N(INOW.length) + ' villaggi', old: '', days: 0, nowDate: last.date, saved: null};
     IREM.cur = {base, dates: (idx.dates || []).filter(d => d < last.date).sort().reverse()};
   } catch (e) { INOW = null; IOLD = null; INFO = {now: '', old: '', days: 0}; calcI(); $('iSt').innerHTML = '<span class="warn">I dati automatici non ci sono ancora: arrivano dopo il primo aggiornamento notturno.</span>'; return; }
@@ -1851,7 +1856,38 @@ async function iRemoteLoad() {
   $('iCmp').value = want; I.cmp = want; await iLoadOld();
 }
 $('iAs').addEventListener('change', () => { I.as = $('iAs').value; I.cmp = ''; iRead(); iRemoteLoad(); });
-let IRES = [], ISEL = new Set(), INEXT = 0;
+// --- villaggi già nelle liste razzie: dal testo copiato della pagina Lista farm (nome, abitanti, distanza)
+const BIDI = /[‎‏‪-‮⁦-⁩﻿]/g;
+function parseFarm(txt) {
+  const t = String(txt || '').replace(BIDI, '').replace(/−/g, '-').replace(/\r/g, ''), own = [], seen = new Set(), tg = [];
+  for (const m of t.matchAll(/\(\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*\)/g)) { const k = m[1] + '|' + m[2]; if (!seen.has(k)) { seen.add(k); own.push({x: +m[1], y: +m[2]}); } }
+  for (const line of t.split('\n')) { const m = line.match(/^\s*\t+(.+?)\t+(\d{1,3}(?:[.,]\d{3})*)\t+(\d+(?:[.,]\d+)?)\s*$/); if (m) tg.push({name: m[1].trim(), pop: +m[2].replace(/[.,]/g, ''), dist: +m[3].replace(',', '.')}); }
+  return {own, tg};
+}
+let FLT = '', FLC = {key: null, set: null, info: null};
+try { FLT = localStorage.getItem('sp-travcalc-farm') || ''; } catch (e) {}
+function farmSet(map, wrap) {
+  if (!FLT.trim() || !INOW) return null;
+  const key = FLT.length + '|' + INOW.length + '|' + (INFO.nowDate || '') + '|' + I.x + '|' + I.y;
+  if (FLC.key === key) return FLC;
+  const p = parseFarm(FLT), own = p.own.length ? p.own : [{x: I.x, y: I.y}], norm = s => String(s).normalize('NFC').trim().toLowerCase();
+  const ds = v => own.map(o => { const dx = wrap(v.x - o.x), dy = wrap(v.y - o.y); return Math.sqrt(dx * dx + dy * dy); });
+  const by = new Map(); INOW.forEach(v => { const k = norm(v.vn); if (!by.has(k)) by.set(k, []); by.get(k).push(v); });
+  const set = new Set(), miss = [];
+  for (const g of p.tg) {
+    const c = (by.get(norm(g.name)) || []).map(v => ({v, e: Math.min(...ds(v).map(d => Math.abs(d - g.dist)))}));
+    let best = c.filter(x => x.e <= 0.06).sort((a, b) => a.e - b.e || Math.abs(a.v.pop - g.pop) - Math.abs(b.v.pop - g.pop))[0];
+    if (!best) { const loose = c.filter(x => x.e <= 1.5); if (loose.length === 1) best = loose[0]; }
+    if (!best) { const alt = INOW.filter(v => Math.min(...ds(v).map(d => Math.abs(d - g.dist))) <= 0.06 && Math.abs(v.pop - g.pop) <= Math.max(3, g.pop * 0.03)); if (alt.length === 1) best = {v: alt[0]}; }
+    if (best) set.add(best.v.vid); else miss.push(g.name);
+  }
+  FLC = {key, set, info: {tot: p.tg.length, ok: set.size, miss, own: p.own.length}};
+  return FLC;
+}
+$('iFlT').value = FLT; $('iFl').checked = I.fl !== false;
+$('iFlT').addEventListener('input', () => { FLT = $('iFlT').value; try { localStorage.setItem('sp-travcalc-farm', FLT); } catch (e) {} IPAGE = 0; calcI(); });
+$('iFl').addEventListener('change', () => { I.fl = $('iFl').checked; try { localStorage.setItem('sp-travcalc-inat', JSON.stringify(I)); } catch (e) {} IPAGE = 0; calcI(); });
+let IRES = [], ISEL = new Set(), INEXT = 0, IPAGE = 0;
 const iGameHost = () => { if (IREM && I.as) { const sv = IREM.list.find(x => x.id === I.as); if (sv) return String(sv.host).replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); } return iHost(); };
 function calcI() {
   $('iSt').innerHTML = (INFO.now ? 'Oggi: ' + esc(INFO.now) + '.' + (INFO.saved === false ? ' <span class="warn">Non riesco a salvarlo sul dispositivo.</span>' : '') : '') + (INFO.old ? ' Confronto: ' + esc(INFO.old) + ' (' + INFO.days + (INFO.days === 1 ? ' giorno' : ' giorni') + ').' : '');
@@ -1871,6 +1907,9 @@ function calcI() {
   const vmin = num(I.vmin), pmin = num(I.pmin), pmax = num(I.pmax), dmin = num(I.dmin), dmax = num(I.dmax);
   const u = U(I.t, I.u), v0 = u.v * S.tsp, fast = v0 * (1 + I.ts * 0.2 + I.bo / 100);
   const hrs = d => d <= 20 ? d / v0 : 20 / v0 + (d - 20) / fast;
+  const FL = farmSet(map, wrap), hideFl = FL && I.fl !== false; let flHidden = 0;
+  const fi = FL && FL.info;
+  $('iFlN').innerHTML = !FLT.trim() ? 'Facoltativo: così l\'app ti mostra solo i villaggi che non hai ancora in lista.' : !fi ? '' : fi.tot ? 'Riconosciuti <b>' + fi.ok + '</b> villaggi su ' + fi.tot + ' nelle tue liste.' + (fi.miss.length ? ' Non trovati: ' + fi.miss.slice(0, 5).map(esc).join(', ') + (fi.miss.length > 5 ? '…' : '') + ' (rinominati o nati dopo mezzanotte).' : '') + (fi.own ? '' : ' Non trovo i tuoi villaggi nel testo: uso le coordinate X e Y.') : '<span class="warn">Nel testo non trovo villaggi delle liste: apri le liste prima di copiare la pagina.</span>';
   const res = [];
   for (const v of INOW) {
     if (v.t === 5 || v.uid === 1) { if (!I.nat) continue; } else if (!v.uid) continue;
@@ -1882,27 +1921,33 @@ function calcI() {
     if (IOLD) { if (!IOLD.up.has(v.uid)) continue; dP = pt - IOLD.up.get(v.uid); if (dP > I.inc) continue; dV = IOLD.vp.has(v.vid) ? v.pop - IOLD.vp.get(v.vid) : null; }
     const dx = wrap(v.x - I.x), dy = wrap(v.y - I.y), d = Math.sqrt(dx * dx + dy * dy);
     if (dmin != null && d < dmin) continue; if (dmax != null && d > dmax) continue;
+    if (hideFl && FL.set.has(v.vid)) { flHidden++; continue; }
     res.push({v, d, pt, dP, dV, h: hrs(d)});
   }
   res.sort((a, b) => a.d - b.d); IRES = res;
   const gh = iGameHost(), vUrl = v => 'https://' + gh + '/position_details.php?x=' + v.x + '&y=' + v.y;
-  { const keep = new Set(res.slice(0, 300).map(r => r.v.vid)); [...ISEL].forEach(id => { if (!keep.has(id)) ISEL.delete(id); }); }
-  const players = new Set(res.map(r => r.v.uid)).size, show = res.slice(0, 300);
+  const PS = [25, 50, 100, 200].includes(+I.ps) ? +I.ps : 25, pages = Math.max(1, Math.ceil(res.length / PS));
+  IPAGE = clamp(IPAGE, 0, pages - 1);
+  const p0 = IPAGE * PS, show = res.slice(p0, p0 + PS);
+  { const keep = new Set(show.map(r => r.v.vid)); [...ISEL].forEach(id => { if (!keep.has(id)) ISEL.delete(id); }); }
+  const players = new Set(res.map(r => r.v.uid)).size;
+  const pager = id => pages > 1 ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button type="button" class="btn2 ipg" data-d="-1"' + (IPAGE ? '' : ' disabled') + ' aria-label="Pagina precedente">◀ Prec.</button><span class="note" style="margin:0;text-align:center">Pagina <b>' + (IPAGE + 1) + '</b> di ' + pages + '<br>villaggi ' + (p0 + 1) + '–' + (p0 + show.length) + '</span><button type="button" class="btn2 ipg" data-d="1"' + (IPAGE < pages - 1 ? '' : ' disabled') + ' aria-label="Pagina successiva">Succ. ▶</button></div>' : '';
   const tn = t => MTR[t] != null && TRIBES[MTR[t]] ? TRIBES[MTR[t]] : t === 5 ? 'Natar' : '';
   $('iOut').innerHTML = '<div class="cap">Da ' + I.x + '|' + I.y + ' · ' + esc(it(UN[I.t][I.u])) + ' · ' + (IOLD ? 'crescita massima ' + N(I.inc) + ' in ' + INFO.days + (INFO.days === 1 ? ' giorno' : ' giorni') : 'senza confronto') + '</div>' +
-    '<div class="big" style="margin-top:10px">' + N(res.length) + '</div><div class="cap">' + (IOLD ? 'villaggi inattivi' : 'villaggi trovati') + ' di ' + N(players) + (players === 1 ? ' giocatore' : ' giocatori') + '</div>' +
+    '<div class="big" style="margin-top:10px">' + N(res.length) + '</div><div class="cap">' + (IOLD ? 'villaggi inattivi' : 'villaggi trovati') + ' di ' + N(players) + (players === 1 ? ' giocatore' : ' giocatori') + '</div>' + (flHidden ? '<p class="note" style="margin:4px 0 0">' + N(flHidden) + (flHidden === 1 ? ' villaggio già nelle liste nascosto.' : ' villaggi già nelle liste nascosti.') + '</p>' : '') +
     (!IOLD ? '<p class="note warn">Manca il confronto con un file più vecchio: per ora vedi tutti i villaggi che passano i filtri, attivi compresi.</p>' : '') +
-    (res.length ? '<div class="kc" style="margin-top:14px"><label class="chk" style="margin:0"><input type="checkbox" id="iAll"> Seleziona tutti' + (res.length > 300 ? ' (i primi 300)' : '') + '</label>' +
+    (res.length ? '<div class="kc" style="margin-top:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><label for="iPs" style="margin:0">Villaggi per pagina</label><select id="iPs" style="width:auto">' + [25, 50, 100, 200].map(n => '<option value="' + n + '"' + (n === PS ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+      '<label class="chk" style="margin:0"><input type="checkbox" id="iAll"> Seleziona tutta la pagina (' + show.length + ')</label>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" id="iOpen">Apri i selezionati</button><button type="button" class="btn2" id="iNext">Apri uno alla volta</button></div>' +
       '<p class="note" id="iSelN" style="margin:8px 0 0"></p>' + (gh ? '' : '<p class="note warn" style="margin:6px 0 0">Per aprire i villaggi scrivi l\'indirizzo del server in alto.</p>') + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" id="iCopy">Copia le coordinate</button><button type="button" class="btn2" id="iCsv">Copia la tabella per Excel</button></div><p class="note" id="iCopied" style="margin-top:6px"></p>' : '') +
-    (res.length ? '<div class="scroll" style="margin-top:10px"><table id="iTab"><thead><tr><th aria-label="Seleziona"></th><th>Dist.</th><th>Coord.</th><th>Andata</th><th style="text-align:left">Villaggio · giocatore</th><th>Abitanti</th>' + (IOLD ? '<th>Crescita</th>' : '') + '<th>A/R</th></tr></thead><tbody>' +
-      show.map(r => '<tr><td><input type="checkbox" class="isel" data-vid="' + r.v.vid + '"' + (ISEL.has(r.v.vid) ? ' checked' : '') + ' aria-label="Seleziona ' + esc(r.v.vn) + '" style="width:20px;height:20px"></td><td>' + N(r.d, 1) + '</td><td>' + (gh ? '<a href="' + vUrl(r.v) + '" target="_blank" rel="noopener" style="color:var(--sky)">' + r.v.x + '|' + r.v.y + '</a>' : r.v.x + '|' + r.v.y) + '</td><td>' + T(Math.round(r.h * 3600)) + '</td><td class="nm" style="text-align:left">' + esc(r.v.vn) + (r.v.cap ? ' <span class="tag">capitale</span>' : '') + '<small>' + esc(r.v.pn) + (r.v.an ? ' [' + esc(r.v.an) + ']' : '') + ' · ' + esc(tn(r.v.t)) + ' · ' + N(r.pt) + ' ab. in tutto</small></td><td>' + N(r.v.pop) + '</td>' +
+    (res.length ? pager('a') + '<div class="scroll" style="margin-top:10px"><table id="iTab"><thead><tr><th aria-label="Seleziona"></th><th>Dist.</th><th>Coord.</th><th>Andata</th><th style="text-align:left">Villaggio · giocatore</th><th>Abitanti</th>' + (IOLD ? '<th>Crescita</th>' : '') + '<th>A/R</th></tr></thead><tbody>' +
+      show.map(r => '<tr><td><input type="checkbox" class="isel" data-vid="' + r.v.vid + '"' + (ISEL.has(r.v.vid) ? ' checked' : '') + ' aria-label="Seleziona ' + esc(r.v.vn) + '" style="width:20px;height:20px"></td><td>' + N(r.d, 1) + '</td><td>' + (gh ? '<a href="' + vUrl(r.v) + '" target="_blank" rel="noopener" style="color:var(--sky)">' + r.v.x + '|' + r.v.y + '</a>' : r.v.x + '|' + r.v.y) + '</td><td>' + T(Math.round(r.h * 3600)) + '</td><td class="nm" style="text-align:left">' + esc(r.v.vn) + (r.v.cap ? ' <span class="tag">capitale</span>' : '') + (FL && !hideFl && FL.set.has(r.v.vid) ? ' <span class="tag" style="background:var(--gold,#f2c14e)">in lista</span>' : '') + '<small>' + esc(r.v.pn) + (r.v.an ? ' [' + esc(r.v.an) + ']' : '') + ' · ' + esc(tn(r.v.t)) + ' · ' + N(r.pt) + ' ab. in tutto</small></td><td>' + N(r.v.pop) + '</td>' +
         (IOLD ? '<td>' + (r.dP > 0 ? '+' : '') + N(r.dP) + '</td>' : '') + '<td>' + T(Math.round(r.h * 7200)) + '</td></tr>').join('') +
-      (res.length > 300 ? '<tr><td colspan="8">… altri ' + N(res.length - 300) + ' villaggi: restringi la distanza o copia la tabella</td></tr>' : '') + '</tbody></table></div>' : '<p class="note">Nessun villaggio passa i filtri.</p>') +
+      '</tbody></table></div>' + pager('b') : '<p class="note">Nessun villaggio passa i filtri.</p>') +
     '<p class="note">Distanza con la mappa che si chiude ai bordi. Tempi con ' + esc(it(UN[I.t][I.u])) + ' a velocità x' + S.tsp + (I.ts ? ', piazza del torneo ' + I.ts : '') + (I.bo ? ', stivali ' + I.bo + '%' : '') + '. «Crescita» è la variazione degli abitanti di tutto l\'account del giocatore. I dati sono quelli di mezzanotte.</p>';
-  const selRows = () => res.slice(0, 300).filter(r => ISEL.has(r.v.vid));
-  const selInfo = () => { const n = selRows().length, sh = Math.min(300, res.length); if (!$('iSelN')) return;
+  const selRows = () => show.filter(r => ISEL.has(r.v.vid));
+  const selInfo = () => { const n = selRows().length, sh = show.length; if (!$('iSelN')) return;
     $('iAll').checked = n > 0 && n === sh; $('iAll').indeterminate = n > 0 && n < sh;
     $('iOpen').textContent = n ? 'Apri i ' + n + ' selezionati' : 'Apri i selezionati'; $('iOpen').disabled = !n || !gh;
     $('iNext').textContent = n ? (INEXT < n ? 'Apri uno alla volta (' + (INEXT + 1) + ' di ' + n + ')' : 'Ricomincia da capo') : 'Apri uno alla volta'; $('iNext').disabled = !n || !gh;
@@ -1910,11 +1955,13 @@ function calcI() {
     if (!$('iSelN').dataset.msg) $('iSelN').textContent = n ? n + (n === 1 ? ' villaggio selezionato.' : ' villaggi selezionati.') + (n > 30 ? ' Tante schede insieme possono rallentare il telefono.' : '') : 'Spunta i villaggi, poi aprili: nella pagina di ogni villaggio usi il pulsante del gioco per metterlo nella lista razzie.'; };
   const openOne = r => { const w = window.open(vUrl(r.v), '_blank'); if (w) { try { w.opener = null; } catch (e) {} } return !!w; };
   if ($('iTab')) $('iTab').addEventListener('change', e => { const c = e.target.closest('.isel'); if (!c) return; const id = +c.dataset.vid; if (c.checked) ISEL.add(id); else ISEL.delete(id); INEXT = 0; $('iSelN').dataset.msg = ''; selInfo(); });
-  if ($('iAll')) $('iAll').onchange = () => { const on = $('iAll').checked; res.slice(0, 300).forEach(r => { if (on) ISEL.add(r.v.vid); else ISEL.delete(r.v.vid); }); document.querySelectorAll('#iTab .isel').forEach(c => { c.checked = on; }); INEXT = 0; $('iSelN').dataset.msg = ''; selInfo(); };
+  if ($('iAll')) $('iAll').onchange = () => { const on = $('iAll').checked; show.forEach(r => { if (on) ISEL.add(r.v.vid); else ISEL.delete(r.v.vid); }); document.querySelectorAll('#iTab .isel').forEach(c => { c.checked = on; }); INEXT = 0; $('iSelN').dataset.msg = ''; selInfo(); };
   if ($('iOpen')) $('iOpen').onclick = () => { const list = selRows(); let ok = 0; for (const r of list) { if (openOne(r)) ok++; else break; }
-    $('iSelN').dataset.msg = '1'; $('iSelN').innerHTML = ok === list.length ? 'Aperti ' + ok + ' villaggi in schede nuove.' : '<span class="warn">Il browser ha aperto ' + ok + ' schede su ' + list.length + ' e ha bloccato le altre.</span> Consenti i pop-up per questo sito nelle impostazioni del browser, oppure usa «Apri uno alla volta».'; };
+    $('iSelN').dataset.msg = '1'; $('iSelN').innerHTML = ok === list.length ? 'Aperti ' + ok + ' villaggi in schede nuove.' + (IPAGE < pages - 1 ? ' Quando hai finito tocca «Succ. ▶» per i prossimi ' + Math.min(PS, res.length - p0 - PS) + '.' : '') : '<span class="warn">Il browser ha aperto ' + ok + ' schede su ' + list.length + ' e ha bloccato le altre.</span> Consenti i pop-up per questo sito nelle impostazioni del browser, oppure usa «Apri uno alla volta».'; };
   if ($('iNext')) $('iNext').onclick = () => { const list = selRows(); if (INEXT >= list.length) INEXT = 0; if (openOne(list[INEXT])) INEXT++; $('iSelN').dataset.msg = ''; selInfo(); };
   if ($('iSelN')) selInfo();
+  document.querySelectorAll('#iOut .ipg').forEach(b => { b.onclick = () => { IPAGE += +b.dataset.d; ISEL.clear(); INEXT = 0; calcI(); const t = $('iAll'); if (t) t.scrollIntoView({block: 'start', behavior: 'smooth'}); }; });
+  if ($('iPs')) $('iPs').onchange = () => { I.ps = +$('iPs').value; IPAGE = 0; ISEL.clear(); INEXT = 0; try { localStorage.setItem('sp-travcalc-inat', JSON.stringify(I)); } catch (e) {} calcI(); };
   const cp = $('iCopy'); if (cp) cp.onclick = () => { const src = selRows().length ? selRows() : res; const txt = src.map(r => r.v.x + '|' + r.v.y).join('\n'); const done = () => { $('iCopied').textContent = 'Copiate ' + N(src.length) + ' coordinate.'; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); else fallbackCopy(txt, done); };
   const cs = $('iCsv'); if (cs) cs.onclick = () => { const cl = x => String(x).replace(/[\t\r\n]+/g, ' ');
