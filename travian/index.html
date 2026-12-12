@@ -1706,7 +1706,9 @@ function calcG() {
   $('gEndD').textContent = rem <= 0 ? 'La data è già passata.' : 'Mancano ' + durH(rem) + ' alla fine del server.';
   $('gOut').innerHTML = '<div class="cap">' + esc(nm) + (G.cap ? ' · capitale' : '') + ' · server x' + S.spd + ' · fine fra ' + durH(rem) + '</div>' +
     (first ? '<div class="cap" style="margin-top:12px">Il prossimo passo</div><div class="verdict yes" style="font-size:clamp(24px,5vw,38px);margin-top:2px">' + esc(what(first)) + '</div>' +
-      '<p class="note">Costa ' + N(first.cost) + ' risorse, dà +' + N(first.gain / first.cnt) + '/h' + (first.cnt > 1 ? ' per campo' : '') + ' e si ripaga in ' + durH(first.pb) + '.</p>'
+      '<p class="note">Costa ' + N(first.cost / first.cnt) + ' risorse' + (first.cnt > 1 ? ' a campo' : '') + ', dà +' + N(first.gain / first.cnt) + '/h' + (first.cnt > 1 ? ' a campo' : '') + ' e si ripaga in ' + durH(first.pb) + '.' +
+      (first.kind === 'f' ? (() => { const k = first.k, l = first.from, base = (GPR[l + 1] - GPR[l]) * S.spd, bon = G.o[k] * M.wwf / 100 + M.facPct(k, G.f) / 100, pb = base * bon, pg = base * (1 + bon) * (M.gold - 1), pop = first.pop / first.cnt;
+        return ' Nel gioco vedi <b>+' + N(base) + '</b>: è la produzione base del campo.' + (pb > 0.5 ? ' In più +' + N(pb) + ' da oasi e fabbriche.' : '') + (pg > 0.5 ? ' In più +' + N(pg) + ' dal bonus oro del 25%.' : '') + (pop > 0 ? ' Meno ' + N(pop) + ' di grano per gli abitanti nuovi.' : ''); })() : '') + '</p>'
       : '<div class="verdict no" style="margin-top:6px;font-size:clamp(24px,5vw,38px)">' + (rem <= 0 ? 'Il server è finito' : M.cands(M.st).length || stop ? 'Non conviene alzare altro' : 'È tutto al massimo') + '</div>') +
     '<div class="kv">' +
       '<div><b>' + N(add(p0)) + '</b><span>produzione dei campi ora (risorse/h)</span></div>' +
