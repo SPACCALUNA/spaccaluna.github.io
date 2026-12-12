@@ -392,9 +392,9 @@ details{font-size:14px;color:var(--dim)}details summary{cursor:pointer;color:var
       <a id="iDl" class="btn2" style="display:inline-block;text-decoration:none;text-align:center" target="_blank" rel="noopener">Scarica il map.sql di oggi</a>
       <div><label for="iF1">Carica il map.sql di oggi</label><input id="iF1" type="file" accept=".sql,.txt,text/plain,application/sql,application/octet-stream"></div>
       </div>
-      <div><label for="iCmp">Confronta con</label><select id="iCmp"></select></div>
+      <div><label for="iMin">Giocatore fermo da almeno</label><select id="iMin"><option value="1">1 giorno</option><option value="2">2 giorni</option><option value="3">3 giorni</option><option value="4">4 giorni</option><option value="5">5 giorni</option><option value="7">7 giorni</option></select></div>
       <div id="iF2w" class="two">
-        <div><label for="iF2">map.sql più vecchio</label><input id="iF2" type="file" accept=".sql,.txt,text/plain,application/sql,application/octet-stream"></div>
+        <div><label for="iF2">map.sql più vecchio (facoltativo)</label><input id="iF2" type="file" accept=".sql,.txt,text/plain,application/sql,application/octet-stream"></div>
         <div><label for="iDd">Giorni tra i due file</label><input id="iDd" type="number" min="1" max="30" value="2"></div>
       </div>
       <p class="note" id="iSt" style="margin:0"></p>
@@ -1766,9 +1766,9 @@ const IDB = (() => { let dbp = null;
   const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('snap', mode), req = fn(t.objectStore('snap')); t.oncomplete = () => res(req && 'result' in req ? req.result : undefined); t.onerror = () => rej(t.error); }));
   return {put: v => tx('readwrite', st => st.put(v)), all: () => tx('readonly', st => st.getAll()), get: k => tx('readonly', st => st.get(k)), del: k => tx('readwrite', st => st.delete(k))};
 })();
-const I = {fl: true, ps: 25, as: null, srv: '', x: 0, y: 0, inc: 0, vmin: 50, pmin: '', pmax: '', dmin: '', dmax: '', cap: 'all', ex: '', nat: false, t: 6, u: 4, ts: 0, bo: 0, cmp: 'file', dd: 2};
+const I = {min: 2, fl: true, ps: 25, as: null, srv: '', x: 0, y: 0, inc: 0, vmin: 50, pmin: '', pmax: '', dmin: '', dmax: '', cap: 'all', ex: '', nat: false, t: 6, u: 4, ts: 0, bo: 0, cmp: 'file', dd: 2};
 try { Object.assign(I, JSON.parse(localStorage.getItem('sp-travcalc-inat') || '{}')); } catch (e) {}
-let INOW = null, IOLD = null, INFO = {now: '', old: '', days: 0}, ISNAPS = [];
+let INOW = null, IOLD = null, INFO = {now: '', days: 0}, ISNAPS = [];
 const iHost = () => String(I.srv || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
 const iKey = () => iHost() || 'server';
 const todayStr = () => isoDay(new Date());
@@ -1778,32 +1778,35 @@ $('iTr').innerHTML = trOpts(PLAY, I.t);
 const iFillU = () => { $('iUn').innerHTML = unOpts(+$('iTr').value, I.u, u => u.b && [18, 19].includes(u.b[0])); };
 iFillU();
 const iSet = () => { $('iSrv').value = I.srv; $('iX').value = I.x; $('iY').value = I.y; $('iInc').value = I.inc; $('iVmin').value = I.vmin; $('iPmin').value = I.pmin; $('iPmax').value = I.pmax; $('iDmin').value = I.dmin; $('iDmax').value = I.dmax;
-  $('iCap').value = I.cap; $('iEx').value = I.ex; $('iNat').checked = I.nat; $('iTr').value = I.t; $('iUn').value = I.u; $('iTs').value = I.ts; $('iBo').value = I.bo; $('iDd').value = I.dd; };
+  $('iCap').value = I.cap; $('iEx').value = I.ex; $('iNat').checked = I.nat; $('iTr').value = I.t; $('iUn').value = I.u; $('iTs').value = I.ts; $('iBo').value = I.bo; $('iDd').value = I.dd; $('iMin').value = [1, 2, 3, 4, 5, 7].includes(+I.min) ? I.min : 2; };
 iSet();
 const iRead = () => { I.srv = $('iSrv').value.trim(); I.x = Math.round(val('iX')); I.y = Math.round(val('iY')); I.inc = Math.max(0, val('iInc')); I.vmin = $('iVmin').value; I.pmin = $('iPmin').value; I.pmax = $('iPmax').value; I.dmin = $('iDmin').value; I.dmax = $('iDmax').value;
   I.cap = $('iCap').value; I.ex = $('iEx').value; I.nat = $('iNat').checked; const t = +$('iTr').value; if (t !== I.t) { I.t = t; I.u = 0; iFillU(); } I.u = +$('iUn').value; I.ts = clamp(val('iTs'), 0, 20); I.bo = clamp(val('iBo'), 0, 75);
-  I.cmp = $('iCmp').value || (IREM && I.as ? '' : 'file'); I.dd = clamp(Math.round(val('iDd', 2)), 1, 30);
+  I.min = +$('iMin').value || 2; I.dd = clamp(Math.round(val('iDd', 2)), 1, 30);
   try { localStorage.setItem('sp-travcalc-inat', JSON.stringify(I)); } catch (e) {} };
 const iDlSet = () => { const h = iHost(); $('iDl').href = h ? 'https://' + h + '/map.sql' : '#'; $('iDl').style.opacity = h ? 1 : .45; $('iDl').textContent = h ? 'Scarica il map.sql di ' + h.split('.')[0] : 'Scrivi l\'indirizzo del server per scaricare il map.sql'; };
 iDlSet();
 const packOld = arr => { const d = new Int32Array(arr.length * 3); arr.forEach((v, j) => { d[j * 3] = v.vid; d[j * 3 + 1] = v.uid; d[j * 3 + 2] = v.pop; }); return d; };
 const unpackOld = d => { const vp = new Map(), up = new Map(); for (let j = 0; j < d.length; j += 3) { vp.set(d[j], d[j + 2]); up.set(d[j + 1], (up.get(d[j + 1]) || 0) + d[j + 2]); } return {vp, up}; };
+// --- storico dei giorni: per sapere da quanti giorni un giocatore non cresce
+let IHIST = [], IFILE = null; const IHC = new Map();
+const histFrom = (date, d) => Object.assign(unpackOld(d), {date});
+async function iBuildHist() {
+  const today = INFO.nowDate || todayStr(), list = [];
+  if (IREM && I.as && IREM.cur) {
+    const ds = IREM.cur.dates.filter(d => d < today).slice(0, 8);
+    await Promise.all(ds.map(async d => { const k = IREM.cur.base + d; if (!IHC.has(k)) { try { const j = await (await fetch(IREM.cur.base + 'giorni/' + d + '.json', {cache: 'no-store'})).json(); IHC.set(k, histFrom(d, j.d)); } catch (e) {} } if (IHC.has(k)) list.push(IHC.get(k)); }));
+  } else {
+    ISNAPS.filter(x => x.date < today).forEach(x => { const k = 'l|' + iKey() + '|' + x.date; if (!IHC.has(k)) IHC.set(k, histFrom(x.date, x.d)); list.push(IHC.get(k)); });
+    if (IFILE) { const d = new Date(today + 'T12:00:00'); d.setDate(d.getDate() - I.dd); const fd = isoDay(d); if (!list.some(h => h.date === fd)) list.push(Object.assign(IFILE, {date: fd})); }
+  }
+  IHIST = list.map(h => Object.assign(h, {diff: dDiff(today, h.date)})).filter(h => h.diff >= 1).sort((a, b) => a.diff - b.diff);
+  calcI();
+}
 async function iSnaps() {
   try { ISNAPS = ((await IDB.all()) || []).filter(x => x.srv === iKey() && x.kind === 'day').sort((a, b) => b.date.localeCompare(a.date)); } catch (e) { ISNAPS = []; }
-  const today = INFO.nowDate || todayStr(), olds = ISNAPS.filter(x => x.date < today);
-  $('iCmp').innerHTML = olds.map(x => '<option value="' + x.date + '">File salvato di ' + dLab(x.date) + ' (' + dDiff(today, x.date) + ' giorni prima)</option>').join('') + '<option value="file">Un altro file map.sql</option>';
-  const want = I.cmp !== 'file' && olds.some(x => x.date === I.cmp) ? I.cmp : olds.length ? (olds.find(x => dDiff(today, x.date) >= 2) || olds[olds.length - 1]).date : 'file';
-  $('iCmp').value = want; I.cmp = want; await iLoadOld();
-}
-async function iLoadOld() {
-  $('iF2w').style.display = I.cmp === 'file' ? '' : 'none';
-  if (I.cmp && I.cmp.startsWith('r:') && IREM && IREM.cur) { const d = I.cmp.slice(2);
-    try { const j = await (await fetch(IREM.cur.base + 'giorni/' + d + '.json', {cache: 'no-store'})).json(); IOLD = unpackOld(j.d); INFO.old = 'dati di ' + dLab(d); INFO.days = dDiff(INFO.nowDate, d); }
-    catch (e) { IOLD = null; INFO.old = ''; } }
-  else if (!I.cmp) { IOLD = null; INFO.old = ''; }
-  else if (I.cmp !== 'file') { const sn = ISNAPS.find(x => x.date === I.cmp); if (sn) { IOLD = unpackOld(sn.d); INFO.old = 'file salvato di ' + dLab(sn.date); INFO.days = dDiff(INFO.nowDate || todayStr(), sn.date); } }
-  else if (IOLD && IOLD.fromFile) { INFO.days = I.dd; } else { IOLD = null; INFO.old = ''; }
-  calcI();
+  $('iF2w').style.display = (IREM && I.as) ? 'none' : '';
+  await iBuildHist();
 }
 async function iLoadNow(arr, date, fromSaved) {
   INOW = arr; INFO.nowDate = date; INFO.now = (fromSaved ? 'ultimo file caricato, ' : 'file di ') + dLab(date) + ' · ' + N(arr.length) + ' villaggi';
@@ -1818,12 +1821,12 @@ $('iF1').addEventListener('change', async () => { const f = $('iF1').files[0]; i
   await iLoadNow(arr, todayStr(), false); });
 $('iF2').addEventListener('change', async () => { const f = $('iF2').files[0]; if (!f) return; $('iSt').textContent = 'Leggo il file…';
   const arr = parseMapSql(await readFile(f)); if (!arr.length) { $('iSt').innerHTML = '<span class="warn">Questo file non sembra un map.sql di Travian.</span>'; return; }
-  IOLD = unpackOld(packOld(arr)); IOLD.fromFile = true; INFO.old = 'file più vecchio caricato'; INFO.days = I.dd; calcI(); });
-$('iCmp').addEventListener('change', () => { iRead(); iLoadOld(); });
-$('iSrv').addEventListener('change', () => { iRead(); iDlSet(); iRestore(); });
+  IFILE = unpackOld(packOld(arr)); await iBuildHist(); });
+$('iMin').addEventListener('change', () => { IPAGE = 0; iRead(); calcI(); });
+$('iSrv').addEventListener('change', () => { iRead(); iDlSet(); IFILE = null; iRestore(); });
 $('iSrv').addEventListener('input', () => { iRead(); iDlSet(); });
 $('iTr').addEventListener('change', () => { iRead(); calcI(); });
-['iX','iY','iInc','iVmin','iPmin','iPmax','iDmin','iDmax','iCap','iEx','iNat','iUn','iTs','iBo','iDd'].forEach(id => $(id).addEventListener('input', () => { IPAGE = 0; iRead(); if (id === 'iDd' && IOLD && IOLD.fromFile) INFO.days = I.dd; calcI(); }));
+['iX','iY','iInc','iVmin','iPmin','iPmax','iDmin','iDmax','iCap','iEx','iNat','iUn','iTs','iBo','iDd'].forEach(id => $(id).addEventListener('input', () => { IPAGE = 0; iRead(); if (id === 'iDd' && IFILE) iBuildHist(); else calcI(); }));
 let IREM = null, DBASE = 'dati/';
 async function iRemoteInit() {
   try {
@@ -1841,21 +1844,18 @@ async function iRemoteInit() {
   } catch (e) { IREM = null; }
 }
 async function iRemoteLoad() {
-  if (!IREM || !I.as) { $('iMan').style.display = 'contents'; if (IREM) IREM.cur = null; INFO = {now: '', old: '', days: 0}; IOLD = null; await iRestore(); return; }
-  $('iMan').style.display = 'none';
+  if (!IREM || !I.as) { $('iMan').style.display = 'contents'; if (IREM) IREM.cur = null; INFO = {now: '', days: 0}; IHIST = []; await iRestore(); return; }
+  $('iMan').style.display = 'none'; $('iF2w').style.display = 'none';
   const base = DBASE + I.as + '/';
   try {
     const idx = await (await fetch(base + 'indice.json', {cache: 'no-store'})).json(), last = await (await fetch(base + 'ultimo.json', {cache: 'no-store'})).json();
     INOW = last.v.map(a => ({x: a[0], y: a[1], t: a[2], vid: a[3], vn: decEnt(a[4]), uid: a[5], pn: decEnt(a[6]), aid: a[7], an: decEnt(a[8]), pop: a[9], cap: !!a[10]}));
-    INFO = {now: 'dati automatici di ' + dLab(last.date) + ' · ' + N(INOW.length) + ' villaggi', old: '', days: 0, nowDate: last.date, saved: null};
+    INFO = {now: 'dati automatici di ' + dLab(last.date) + ' · ' + N(INOW.length) + ' villaggi', days: 0, nowDate: last.date, saved: null};
     IREM.cur = {base, dates: (idx.dates || []).filter(d => d < last.date).sort().reverse()};
-  } catch (e) { INOW = null; IOLD = null; INFO = {now: '', old: '', days: 0}; calcI(); $('iSt').innerHTML = '<span class="warn">I dati automatici non ci sono ancora: arrivano dopo il primo aggiornamento notturno.</span>'; return; }
-  const ds = IREM.cur.dates, lastD = INFO.nowDate;
-  $('iCmp').innerHTML = ds.length ? ds.map(d => '<option value="r:' + d + '">Dati di ' + dLab(d) + ' (' + dDiff(lastD, d) + (dDiff(lastD, d) === 1 ? ' giorno' : ' giorni') + ' prima)</option>').join('') : '<option value="">Nessun giorno precedente: torna domani</option>';
-  const want = I.cmp && I.cmp.startsWith('r:') && ds.includes(I.cmp.slice(2)) ? I.cmp : ds.length ? 'r:' + (ds.find(d => dDiff(lastD, d) >= 2) || ds[ds.length - 1]) : '';
-  $('iCmp').value = want; I.cmp = want; await iLoadOld();
+  } catch (e) { INOW = null; IHIST = []; INFO = {now: '', days: 0}; calcI(); $('iSt').innerHTML = '<span class="warn">I dati automatici non ci sono ancora: arrivano dopo il primo aggiornamento notturno.</span>'; return; }
+  await iBuildHist();
 }
-$('iAs').addEventListener('change', () => { I.as = $('iAs').value; I.cmp = ''; iRead(); iRemoteLoad(); });
+$('iAs').addEventListener('change', () => { I.as = $('iAs').value; iRead(); iRemoteLoad(); });
 // --- villaggi già nelle liste razzie: dal testo copiato della pagina Lista farm (nome, abitanti, distanza)
 const BIDI = /[‎‏‪-‮⁦-⁩﻿]/g;
 function parseFarm(txt) {
@@ -1890,7 +1890,9 @@ $('iFl').addEventListener('change', () => { I.fl = $('iFl').checked; try { local
 let IRES = [], ISEL = new Set(), INEXT = 0, IPAGE = 0;
 const iGameHost = () => { if (IREM && I.as) { const sv = IREM.list.find(x => x.id === I.as); if (sv) return String(sv.host).replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); } return iHost(); };
 function calcI() {
-  $('iSt').innerHTML = (INFO.now ? 'Oggi: ' + esc(INFO.now) + '.' + (INFO.saved === false ? ' <span class="warn">Non riesco a salvarlo sul dispositivo.</span>' : '') : '') + (INFO.old ? ' Confronto: ' + esc(INFO.old) + ' (' + INFO.days + (INFO.days === 1 ? ' giorno' : ' giorni') + ').' : '');
+  const maxDiff = IHIST.length ? IHIST[IHIST.length - 1].diff : 0, effMin = Math.min(I.min, maxDiff);
+  IOLD = effMin ? IHIST.find(h => h.diff >= effMin) : null; INFO.days = IOLD ? IOLD.diff : 0;
+  $('iSt').innerHTML = (INFO.now ? 'Oggi: ' + esc(INFO.now) + '.' + (INFO.saved === false ? ' <span class="warn">Non riesco a salvarlo sul dispositivo.</span>' : '') : '') + (IHIST.length ? ' Storico: ' + IHIST.length + (IHIST.length === 1 ? ' giorno' : ' giorni') + ', fino al ' + dLab(IHIST[IHIST.length - 1].date) + '.' : '');
   if (!INOW) {
     $('iOut').innerHTML = '<div class="cap">Ricerca inattivi</div><div class="verdict" style="margin-top:6px;font-size:clamp(26px,5vw,40px)">Carica il map.sql</div><ol class="plan">' +
       '<li>Scrivi l\'indirizzo del tuo server, per esempio <b>ts30.x3.international.travian.com</b>, e tocca «Scarica il map.sql». Non serve essere connessi al gioco.</li>' +
@@ -1910,7 +1912,7 @@ function calcI() {
   const FL = farmSet(map, wrap), hideFl = FL && I.fl !== false; let flHidden = 0;
   const fi = FL && FL.info;
   $('iFlN').innerHTML = !FLT.trim() ? 'Facoltativo: così l\'app ti mostra solo i villaggi che non hai ancora in lista.' : !fi ? '' : fi.tot ? 'Riconosciuti <b>' + fi.ok + '</b> villaggi su ' + fi.tot + ' nelle tue liste.' + (fi.miss.length ? ' Non trovati: ' + fi.miss.slice(0, 5).map(esc).join(', ') + (fi.miss.length > 5 ? '…' : '') + ' (rinominati o nati dopo mezzanotte).' : '') + (fi.own ? '' : ' Non trovo i tuoi villaggi nel testo: uso le coordinate X e Y.') : '<span class="warn">Nel testo non trovo villaggi delle liste: apri le liste prima di copiare la pagina.</span>';
-  const res = [];
+  const res = [], STK = new Map();
   for (const v of INOW) {
     if (v.t === 5 || v.uid === 1) { if (!I.nat) continue; } else if (!v.uid) continue;
     const pt = up.get(v.uid) || 0;
@@ -1918,11 +1920,13 @@ function calcI() {
     if (I.cap === 'no' && v.cap) continue; if (I.cap === 'only' && !v.cap) continue;
     if (ex.length && (ex.includes(String(v.pn).toLowerCase()) || ex.includes(String(v.an).toLowerCase()) || ex.includes(String(v.uid)))) continue;
     let dP = null, dV = null;
-    if (IOLD) { if (!IOLD.up.has(v.uid)) continue; dP = pt - IOLD.up.get(v.uid); if (dP > I.inc) continue; dV = IOLD.vp.has(v.vid) ? v.pop - IOLD.vp.get(v.vid) : null; }
+    let st = null;
+    if (IOLD) { st = STK.get(v.uid); if (st === undefined) { st = 0; for (const h of IHIST) { if (!h.up.has(v.uid) || pt - h.up.get(v.uid) > I.inc) break; st = h.diff; } STK.set(v.uid, st); }
+      if (st < effMin) continue; dP = pt - IOLD.up.get(v.uid); dV = IOLD.vp.has(v.vid) ? v.pop - IOLD.vp.get(v.vid) : null; }
     const dx = wrap(v.x - I.x), dy = wrap(v.y - I.y), d = Math.sqrt(dx * dx + dy * dy);
     if (dmin != null && d < dmin) continue; if (dmax != null && d > dmax) continue;
     if (hideFl && FL.set.has(v.vid)) { flHidden++; continue; }
-    res.push({v, d, pt, dP, dV, h: hrs(d)});
+    res.push({v, d, pt, dP, dV, st, h: hrs(d)});
   }
   res.sort((a, b) => a.d - b.d); IRES = res;
   const gh = iGameHost(), vUrl = v => 'https://' + gh + '/position_details.php?x=' + v.x + '&y=' + v.y;
@@ -1933,19 +1937,20 @@ function calcI() {
   const players = new Set(res.map(r => r.v.uid)).size;
   const pager = id => pages > 1 ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button type="button" class="btn2 ipg" data-d="-1"' + (IPAGE ? '' : ' disabled') + ' aria-label="Pagina precedente">◀ Prec.</button><span class="note" style="margin:0;text-align:center">Pagina <b>' + (IPAGE + 1) + '</b> di ' + pages + '<br>villaggi ' + (p0 + 1) + '–' + (p0 + show.length) + '</span><button type="button" class="btn2 ipg" data-d="1"' + (IPAGE < pages - 1 ? '' : ' disabled') + ' aria-label="Pagina successiva">Succ. ▶</button></div>' : '';
   const tn = t => MTR[t] != null && TRIBES[MTR[t]] ? TRIBES[MTR[t]] : t === 5 ? 'Natar' : '';
-  $('iOut').innerHTML = '<div class="cap">Da ' + I.x + '|' + I.y + ' · ' + esc(it(UN[I.t][I.u])) + ' · ' + (IOLD ? 'crescita massima ' + N(I.inc) + ' in ' + INFO.days + (INFO.days === 1 ? ' giorno' : ' giorni') : 'senza confronto') + '</div>' +
+  $('iOut').innerHTML = '<div class="cap">Da ' + I.x + '|' + I.y + ' · ' + esc(it(UN[I.t][I.u])) + ' · ' + (IOLD ? 'fermi da almeno ' + effMin + (effMin === 1 ? ' giorno' : ' giorni') + (I.inc ? ' (crescita fino a ' + N(I.inc) + ')' : '') : 'senza confronto') + '</div>' +
     '<div class="big" style="margin-top:10px">' + N(res.length) + '</div><div class="cap">' + (IOLD ? 'villaggi inattivi' : 'villaggi trovati') + ' di ' + N(players) + (players === 1 ? ' giocatore' : ' giocatori') + '</div>' + (flHidden ? '<p class="note" style="margin:4px 0 0">' + N(flHidden) + (flHidden === 1 ? ' villaggio già nelle liste nascosto.' : ' villaggi già nelle liste nascosti.') + '</p>' : '') +
-    (!IOLD ? '<p class="note warn">Manca il confronto con un file più vecchio: per ora vedi tutti i villaggi che passano i filtri, attivi compresi.</p>' : '') +
+    (!IOLD ? '<p class="note warn">Manca il confronto con un giorno precedente: per ora vedi tutti i villaggi che passano i filtri, attivi compresi.</p>' : '') +
+    (IOLD && I.min > maxDiff ? '<p class="note warn">Per «fermo da almeno ' + I.min + ' giorni» servono i dati di ' + I.min + ' giorni fa, ma lo storico arriva a ' + maxDiff + (maxDiff === 1 ? ' giorno' : ' giorni') + ': per ora uso ' + maxDiff + '. Ogni notte si aggiunge un giorno.</p>' : '') +
     (res.length ? '<div class="kc" style="margin-top:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><label for="iPs" style="margin:0">Villaggi per pagina</label><select id="iPs" style="width:auto">' + [25, 50, 100, 200].map(n => '<option value="' + n + '"' + (n === PS ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
       '<label class="chk" style="margin:0"><input type="checkbox" id="iAll"> Seleziona tutta la pagina (' + show.length + ')</label>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" id="iOpen">Apri i selezionati</button><button type="button" class="btn2" id="iNext">Apri uno alla volta</button></div>' +
       '<p class="note" id="iSelN" style="margin:8px 0 0"></p>' + (gh ? '' : '<p class="note warn" style="margin:6px 0 0">Per aprire i villaggi scrivi l\'indirizzo del server in alto.</p>') + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" id="iCopy">Copia le coordinate</button><button type="button" class="btn2" id="iCsv">Copia la tabella per Excel</button></div><p class="note" id="iCopied" style="margin-top:6px"></p>' : '') +
-    (res.length ? pager('a') + '<div class="scroll" style="margin-top:10px"><table id="iTab"><thead><tr><th aria-label="Seleziona"></th><th>Dist.</th><th>Coord.</th><th>Andata</th><th style="text-align:left">Villaggio · giocatore</th><th>Abitanti</th>' + (IOLD ? '<th>Crescita</th>' : '') + '<th>A/R</th></tr></thead><tbody>' +
+    (res.length ? pager('a') + '<div class="scroll" style="margin-top:10px"><table id="iTab"><thead><tr><th aria-label="Seleziona"></th><th>Dist.</th><th>Coord.</th><th>Andata</th><th style="text-align:left">Villaggio · giocatore</th><th>Abitanti</th>' + (IOLD ? '<th>Fermo da</th>' : '') + '<th>A/R</th></tr></thead><tbody>' +
       show.map(r => '<tr><td><input type="checkbox" class="isel" data-vid="' + r.v.vid + '"' + (ISEL.has(r.v.vid) ? ' checked' : '') + ' aria-label="Seleziona ' + esc(r.v.vn) + '" style="width:20px;height:20px"></td><td>' + N(r.d, 1) + '</td><td>' + (gh ? '<a href="' + vUrl(r.v) + '" target="_blank" rel="noopener" style="color:var(--sky)">' + r.v.x + '|' + r.v.y + '</a>' : r.v.x + '|' + r.v.y) + '</td><td>' + T(Math.round(r.h * 3600)) + '</td><td class="nm" style="text-align:left">' + esc(r.v.vn) + (r.v.cap ? ' <span class="tag">capitale</span>' : '') + (FL && !hideFl && FL.set.has(r.v.vid) ? ' <span class="tag" style="background:var(--gold,#f2c14e)">in lista</span>' : '') + '<small>' + esc(r.v.pn) + (r.v.an ? ' [' + esc(r.v.an) + ']' : '') + ' · ' + esc(tn(r.v.t)) + ' · ' + N(r.pt) + ' ab. in tutto</small></td><td>' + N(r.v.pop) + '</td>' +
-        (IOLD ? '<td>' + (r.dP > 0 ? '+' : '') + N(r.dP) + '</td>' : '') + '<td>' + T(Math.round(r.h * 7200)) + '</td></tr>').join('') +
+        (IOLD ? '<td>' + (r.st >= maxDiff ? '≥ ' : '') + r.st + ' g' + (r.dP ? '<small style="display:block;color:var(--dim)">' + (r.dP > 0 ? '+' : '') + N(r.dP) + ' ab.</small>' : '') + '</td>' : '') + '<td>' + T(Math.round(r.h * 7200)) + '</td></tr>').join('') +
       '</tbody></table></div>' + pager('b') : '<p class="note">Nessun villaggio passa i filtri.</p>') +
-    '<p class="note">Distanza con la mappa che si chiude ai bordi. Tempi con ' + esc(it(UN[I.t][I.u])) + ' a velocità x' + S.tsp + (I.ts ? ', piazza del torneo ' + I.ts : '') + (I.bo ? ', stivali ' + I.bo + '%' : '') + '. «Crescita» è la variazione degli abitanti di tutto l\'account del giocatore. I dati sono quelli di mezzanotte.</p>';
+    '<p class="note">Distanza con la mappa che si chiude ai bordi. Tempi con ' + esc(it(UN[I.t][I.u])) + ' a velocità x' + S.tsp + (I.ts ? ', piazza del torneo ' + I.ts : '') + (I.bo ? ', stivali ' + I.bo + '%' : '') + '. «Fermo da» indica da quanti giorni il giocatore non cresce di abitanti (≥ quando lo storico non va più indietro). I dati sono quelli di mezzanotte.</p>';
   const selRows = () => show.filter(r => ISEL.has(r.v.vid));
   const selInfo = () => { const n = selRows().length, sh = show.length; if (!$('iSelN')) return;
     $('iAll').checked = n > 0 && n === sh; $('iAll').indeterminate = n > 0 && n < sh;
@@ -1965,7 +1970,7 @@ function calcI() {
   const cp = $('iCopy'); if (cp) cp.onclick = () => { const src = selRows().length ? selRows() : res; const txt = src.map(r => r.v.x + '|' + r.v.y).join('\n'); const done = () => { $('iCopied').textContent = 'Copiate ' + N(src.length) + ' coordinate.'; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); else fallbackCopy(txt, done); };
   const cs = $('iCsv'); if (cs) cs.onclick = () => { const cl = x => String(x).replace(/[\t\r\n]+/g, ' ');
-    const rows = [['Distanza', 'X', 'Y', 'Villaggio', 'Abitanti', 'Giocatore', 'Alleanza', 'Abitanti giocatore', 'Crescita', 'Andata', 'Andata e ritorno']].concat(res.map(r => [N(r.d, 1), r.v.x, r.v.y, r.v.vn, r.v.pop, r.v.pn, r.v.an, r.pt, r.dP == null ? '' : r.dP, T(Math.round(r.h * 3600)), T(Math.round(r.h * 7200))]));
+    const rows = [['Distanza', 'X', 'Y', 'Villaggio', 'Abitanti', 'Giocatore', 'Alleanza', 'Abitanti giocatore', 'Crescita', 'Fermo da (giorni)', 'Andata', 'Andata e ritorno']].concat(res.map(r => [N(r.d, 1), r.v.x, r.v.y, r.v.vn, r.v.pop, r.v.pn, r.v.an, r.pt, r.dP == null ? '' : r.dP, r.st == null ? '' : (r.st >= maxDiff ? '>=' : '') + r.st, T(Math.round(r.h * 3600)), T(Math.round(r.h * 7200))]));
     const txt = rows.map(r => r.map(cl).join('\t')).join('\n'), done = () => { $('iCopied').textContent = 'Tabella copiata: incollala in Excel o Fogli Google.'; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); else fallbackCopy(txt, done); };
 }
