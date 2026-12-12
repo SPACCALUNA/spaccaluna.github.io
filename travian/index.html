@@ -1851,7 +1851,8 @@ async function iRemoteLoad() {
   $('iCmp').value = want; I.cmp = want; await iLoadOld();
 }
 $('iAs').addEventListener('change', () => { I.as = $('iAs').value; I.cmp = ''; iRead(); iRemoteLoad(); });
-let IRES = [];
+let IRES = [], ISEL = new Set(), INEXT = 0;
+const iGameHost = () => { if (IREM && I.as) { const sv = IREM.list.find(x => x.id === I.as); if (sv) return String(sv.host).replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); } return iHost(); };
 function calcI() {
   $('iSt').innerHTML = (INFO.now ? 'Oggi: ' + esc(INFO.now) + '.' + (INFO.saved === false ? ' <span class="warn">Non riesco a salvarlo sul dispositivo.</span>' : '') : '') + (INFO.old ? ' Confronto: ' + esc(INFO.old) + ' (' + INFO.days + (INFO.days === 1 ? ' giorno' : ' giorni') + ').' : '');
   if (!INOW) {
@@ -1884,18 +1885,37 @@ function calcI() {
     res.push({v, d, pt, dP, dV, h: hrs(d)});
   }
   res.sort((a, b) => a.d - b.d); IRES = res;
+  const gh = iGameHost(), vUrl = v => 'https://' + gh + '/position_details.php?x=' + v.x + '&y=' + v.y;
+  { const keep = new Set(res.slice(0, 300).map(r => r.v.vid)); [...ISEL].forEach(id => { if (!keep.has(id)) ISEL.delete(id); }); }
   const players = new Set(res.map(r => r.v.uid)).size, show = res.slice(0, 300);
   const tn = t => MTR[t] != null && TRIBES[MTR[t]] ? TRIBES[MTR[t]] : t === 5 ? 'Natar' : '';
   $('iOut').innerHTML = '<div class="cap">Da ' + I.x + '|' + I.y + ' · ' + esc(it(UN[I.t][I.u])) + ' · ' + (IOLD ? 'crescita massima ' + N(I.inc) + ' in ' + INFO.days + (INFO.days === 1 ? ' giorno' : ' giorni') : 'senza confronto') + '</div>' +
     '<div class="big" style="margin-top:10px">' + N(res.length) + '</div><div class="cap">' + (IOLD ? 'villaggi inattivi' : 'villaggi trovati') + ' di ' + N(players) + (players === 1 ? ' giocatore' : ' giocatori') + '</div>' +
     (!IOLD ? '<p class="note warn">Manca il confronto con un file più vecchio: per ora vedi tutti i villaggi che passano i filtri, attivi compresi.</p>' : '') +
-    (res.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn2" id="iCopy">Copia le coordinate</button><button type="button" class="btn2" id="iCsv">Copia la tabella per Excel</button></div><p class="note" id="iCopied" style="margin-top:6px"></p>' : '') +
-    (res.length ? '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Dist.</th><th>Coord.</th><th>Andata</th><th style="text-align:left">Villaggio · giocatore</th><th>Abitanti</th>' + (IOLD ? '<th>Crescita</th>' : '') + '<th>A/R</th></tr></thead><tbody>' +
-      show.map(r => '<tr><td>' + N(r.d, 1) + '</td><td>' + r.v.x + '|' + r.v.y + '</td><td>' + T(Math.round(r.h * 3600)) + '</td><td class="nm" style="text-align:left">' + esc(r.v.vn) + (r.v.cap ? ' <span class="tag">capitale</span>' : '') + '<small>' + esc(r.v.pn) + (r.v.an ? ' [' + esc(r.v.an) + ']' : '') + ' · ' + esc(tn(r.v.t)) + ' · ' + N(r.pt) + ' ab. in tutto</small></td><td>' + N(r.v.pop) + '</td>' +
+    (res.length ? '<div class="kc" style="margin-top:14px"><label class="chk" style="margin:0"><input type="checkbox" id="iAll"> Seleziona tutti' + (res.length > 300 ? ' (i primi 300)' : '') + '</label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" id="iOpen">Apri i selezionati</button><button type="button" class="btn2" id="iNext">Apri uno alla volta</button></div>' +
+      '<p class="note" id="iSelN" style="margin:8px 0 0"></p>' + (gh ? '' : '<p class="note warn" style="margin:6px 0 0">Per aprire i villaggi scrivi l\'indirizzo del server in alto.</p>') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" id="iCopy">Copia le coordinate</button><button type="button" class="btn2" id="iCsv">Copia la tabella per Excel</button></div><p class="note" id="iCopied" style="margin-top:6px"></p>' : '') +
+    (res.length ? '<div class="scroll" style="margin-top:10px"><table id="iTab"><thead><tr><th aria-label="Seleziona"></th><th>Dist.</th><th>Coord.</th><th>Andata</th><th style="text-align:left">Villaggio · giocatore</th><th>Abitanti</th>' + (IOLD ? '<th>Crescita</th>' : '') + '<th>A/R</th></tr></thead><tbody>' +
+      show.map(r => '<tr><td><input type="checkbox" class="isel" data-vid="' + r.v.vid + '"' + (ISEL.has(r.v.vid) ? ' checked' : '') + ' aria-label="Seleziona ' + esc(r.v.vn) + '" style="width:20px;height:20px"></td><td>' + N(r.d, 1) + '</td><td>' + (gh ? '<a href="' + vUrl(r.v) + '" target="_blank" rel="noopener" style="color:var(--sky)">' + r.v.x + '|' + r.v.y + '</a>' : r.v.x + '|' + r.v.y) + '</td><td>' + T(Math.round(r.h * 3600)) + '</td><td class="nm" style="text-align:left">' + esc(r.v.vn) + (r.v.cap ? ' <span class="tag">capitale</span>' : '') + '<small>' + esc(r.v.pn) + (r.v.an ? ' [' + esc(r.v.an) + ']' : '') + ' · ' + esc(tn(r.v.t)) + ' · ' + N(r.pt) + ' ab. in tutto</small></td><td>' + N(r.v.pop) + '</td>' +
         (IOLD ? '<td>' + (r.dP > 0 ? '+' : '') + N(r.dP) + '</td>' : '') + '<td>' + T(Math.round(r.h * 7200)) + '</td></tr>').join('') +
-      (res.length > 300 ? '<tr><td colspan="7">… altri ' + N(res.length - 300) + ' villaggi: restringi la distanza o copia la tabella</td></tr>' : '') + '</tbody></table></div>' : '<p class="note">Nessun villaggio passa i filtri.</p>') +
+      (res.length > 300 ? '<tr><td colspan="8">… altri ' + N(res.length - 300) + ' villaggi: restringi la distanza o copia la tabella</td></tr>' : '') + '</tbody></table></div>' : '<p class="note">Nessun villaggio passa i filtri.</p>') +
     '<p class="note">Distanza con la mappa che si chiude ai bordi. Tempi con ' + esc(it(UN[I.t][I.u])) + ' a velocità x' + S.tsp + (I.ts ? ', piazza del torneo ' + I.ts : '') + (I.bo ? ', stivali ' + I.bo + '%' : '') + '. «Crescita» è la variazione degli abitanti di tutto l\'account del giocatore. I dati sono quelli di mezzanotte.</p>';
-  const cp = $('iCopy'); if (cp) cp.onclick = () => { const txt = res.map(r => r.v.x + '|' + r.v.y).join('\n'); const done = () => { $('iCopied').textContent = 'Copiate ' + N(res.length) + ' coordinate.'; };
+  const selRows = () => res.slice(0, 300).filter(r => ISEL.has(r.v.vid));
+  const selInfo = () => { const n = selRows().length, sh = Math.min(300, res.length); if (!$('iSelN')) return;
+    $('iAll').checked = n > 0 && n === sh; $('iAll').indeterminate = n > 0 && n < sh;
+    $('iOpen').textContent = n ? 'Apri i ' + n + ' selezionati' : 'Apri i selezionati'; $('iOpen').disabled = !n || !gh;
+    $('iNext').textContent = n ? (INEXT < n ? 'Apri uno alla volta (' + (INEXT + 1) + ' di ' + n + ')' : 'Ricomincia da capo') : 'Apri uno alla volta'; $('iNext').disabled = !n || !gh;
+    $('iCopy').textContent = n ? 'Copia le ' + n + ' coordinate selezionate' : 'Copia le coordinate';
+    if (!$('iSelN').dataset.msg) $('iSelN').textContent = n ? n + (n === 1 ? ' villaggio selezionato.' : ' villaggi selezionati.') + (n > 30 ? ' Tante schede insieme possono rallentare il telefono.' : '') : 'Spunta i villaggi, poi aprili: nella pagina di ogni villaggio usi il pulsante del gioco per metterlo nella lista razzie.'; };
+  const openOne = r => { const w = window.open(vUrl(r.v), '_blank'); if (w) { try { w.opener = null; } catch (e) {} } return !!w; };
+  if ($('iTab')) $('iTab').addEventListener('change', e => { const c = e.target.closest('.isel'); if (!c) return; const id = +c.dataset.vid; if (c.checked) ISEL.add(id); else ISEL.delete(id); INEXT = 0; $('iSelN').dataset.msg = ''; selInfo(); });
+  if ($('iAll')) $('iAll').onchange = () => { const on = $('iAll').checked; res.slice(0, 300).forEach(r => { if (on) ISEL.add(r.v.vid); else ISEL.delete(r.v.vid); }); document.querySelectorAll('#iTab .isel').forEach(c => { c.checked = on; }); INEXT = 0; $('iSelN').dataset.msg = ''; selInfo(); };
+  if ($('iOpen')) $('iOpen').onclick = () => { const list = selRows(); let ok = 0; for (const r of list) { if (openOne(r)) ok++; else break; }
+    $('iSelN').dataset.msg = '1'; $('iSelN').innerHTML = ok === list.length ? 'Aperti ' + ok + ' villaggi in schede nuove.' : '<span class="warn">Il browser ha aperto ' + ok + ' schede su ' + list.length + ' e ha bloccato le altre.</span> Consenti i pop-up per questo sito nelle impostazioni del browser, oppure usa «Apri uno alla volta».'; };
+  if ($('iNext')) $('iNext').onclick = () => { const list = selRows(); if (INEXT >= list.length) INEXT = 0; if (openOne(list[INEXT])) INEXT++; $('iSelN').dataset.msg = ''; selInfo(); };
+  if ($('iSelN')) selInfo();
+  const cp = $('iCopy'); if (cp) cp.onclick = () => { const src = selRows().length ? selRows() : res; const txt = src.map(r => r.v.x + '|' + r.v.y).join('\n'); const done = () => { $('iCopied').textContent = 'Copiate ' + N(src.length) + ' coordinate.'; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); else fallbackCopy(txt, done); };
   const cs = $('iCsv'); if (cs) cs.onclick = () => { const cl = x => String(x).replace(/[\t\r\n]+/g, ' ');
     const rows = [['Distanza', 'X', 'Y', 'Villaggio', 'Abitanti', 'Giocatore', 'Alleanza', 'Abitanti giocatore', 'Crescita', 'Andata', 'Andata e ritorno']].concat(res.map(r => [N(r.d, 1), r.v.x, r.v.y, r.v.vn, r.v.pop, r.v.pn, r.v.an, r.pt, r.dP == null ? '' : r.dP, T(Math.round(r.h * 3600)), T(Math.round(r.h * 7200))]));
