@@ -410,11 +410,11 @@ details{font-size:14px;color:var(--dim)}details summary{cursor:pointer;color:var
       </div>
       <div class="two">
         <div><label for="iPmin">Abitanti giocatore, minimo</label><input id="iPmin" type="number" min="0"></div>
-        <div><label for="iPmax">Abitanti giocatore, massimo</label><input id="iPmax" type="number" min="0"></div>
+        <div><label for="iPmax">Abitanti giocatore, massimo</label><input id="iPmax" type="number" min="0" placeholder="nessun limite"></div>
       </div>
       <div class="two">
         <div><label for="iDmin">Distanza minima</label><input id="iDmin" type="number" min="0"></div>
-        <div><label for="iDmax">Distanza massima</label><input id="iDmax" type="number" min="0"></div>
+        <div><label for="iDmax">Distanza massima</label><input id="iDmax" type="number" min="0" placeholder="nessun limite"></div>
       </div>
       <div><label for="iCap">Capitali</label><select id="iCap"><option value="all">Tutte</option><option value="no">Escludi le capitali</option><option value="only">Solo le capitali</option></select></div>
       <div><label for="iEx">Escludi giocatori o alleanze (separati da virgola)</label><input id="iEx" type="text" autocapitalize="off" placeholder="es. Mario, ABC"></div>
@@ -1921,19 +1921,19 @@ function calcI() {
   const up = new Map(); INOW.forEach(v => up.set(v.uid, (up.get(v.uid) || 0) + v.pop));
   const ex = String(I.ex || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   const num = v => v === '' || v == null || !isFinite(+v) ? null : +v;
-  const vmin = num(I.vmin), pmin = num(I.pmin), pmax = num(I.pmax), dmin = num(I.dmin), dmax = num(I.dmax);
+  const nz = v => { const n = num(v); return n ? n : null; }, vmin = num(I.vmin), pmin = num(I.pmin), pmax = nz(I.pmax), dmin = num(I.dmin), dmax = nz(I.dmax);
   const u = U(I.t, I.u), v0 = u.v * S.tsp, fast = v0 * (1 + I.ts * 0.2 + I.bo / 100);
   const hrs = d => d <= 20 ? d / v0 : 20 / v0 + (d - 20) / fast;
   const FL = farmSet(map, wrap), hideFl = FL && I.fl !== false; let flHidden = 0;
   const fi = FL && FL.info;
   $('iFlN').innerHTML = !FLT.trim() ? 'Facoltativo: così l\'app ti mostra solo i villaggi che non hai ancora in lista.' : !fi ? '' : fi.tot ? 'Riconosciuti <b>' + fi.ok + '</b> villaggi su ' + fi.tot + ' nelle tue liste.' + (fi.miss.length ? ' Non trovati: ' + fi.miss.slice(0, 5).map(esc).join(', ') + (fi.miss.length > 5 ? '…' : '') + ' (rinominati o nati dopo mezzanotte).' : '') + (fi.own ? '' : ' Non trovo i tuoi villaggi nel testo: uso le coordinate X e Y.') : '<span class="warn">Nel testo non trovo villaggi delle liste: apri le liste prima di copiare la pagina.</span>';
-  const res = [], STK = new Map(); let nDmin = 0, nDmax = 0, farN = null;
+  const res = [], STK = new Map(); let nDmin = 0, nDmax = 0, farN = null; const rj = {vmin: 0, pmin: 0, pmax: 0, cap: 0, ex: 0};
   for (const v of INOW) {
     if (v.t === 5 || v.uid === 1) { if (!I.nat) continue; } else if (!v.uid) continue;
     const pt = up.get(v.uid) || 0;
-    if (vmin != null && v.pop < vmin) continue; if (pmin != null && pt < pmin) continue; if (pmax != null && pt > pmax) continue;
-    if (I.cap === 'no' && v.cap) continue; if (I.cap === 'only' && !v.cap) continue;
-    if (ex.length && (ex.includes(String(v.pn).toLowerCase()) || ex.includes(String(v.an).toLowerCase()) || ex.includes(String(v.uid)))) continue;
+    if (vmin != null && v.pop < vmin) { rj.vmin++; continue; } if (pmin != null && pt < pmin) { rj.pmin++; continue; } if (pmax != null && pt > pmax) { rj.pmax++; continue; }
+    if (I.cap === 'no' && v.cap) { rj.cap++; continue; } if (I.cap === 'only' && !v.cap) { rj.cap++; continue; }
+    if (ex.length && (ex.includes(String(v.pn).toLowerCase()) || ex.includes(String(v.an).toLowerCase()) || ex.includes(String(v.uid)))) { rj.ex++; continue; }
     let dP = null, dV = null;
     let st = null;
     if (IOLD) { st = STK.get(v.uid); if (st === undefined) { st = 0; for (const h of IHIST) { if (!h.up.has(v.uid) || pt - h.up.get(v.uid) > I.inc) break; st = h.diff; } STK.set(v.uid, st); }
@@ -1960,7 +1960,12 @@ function calcI() {
       (farN ? '<li>Entro ' + N(dmax) + ' campi da ' + I.x + '|' + I.y + ' non c\'è nessun ' + (IOLD ? 'inattivo' : 'villaggio') + '. Il più vicino è a <b>' + N(farN.d, 1) + ' campi</b> (' + farN.v.x + '|' + farN.v.y + '): aumenta «Distanza massima» o lasciala vuota.</li>' : '') +
       (nDmin ? '<li>' + N(nDmin) + ' villaggi sono più vicini della «Distanza minima».</li>' : '') +
       (flHidden ? '<li>' + N(flHidden) + ' villaggi sono nascosti perché sono già nelle tue liste farm.</li>' : '') +
-      (!farN && !nDmin && !flHidden ? '<li>Nessun villaggio passa i filtri di abitanti, capitali o esclusioni: prova ad allargarli.</li>' : '') +
+      (rj.pmax ? '<li>Il filtro «Abitanti giocatore, massimo» (' + N(pmax) + ') ne toglie una parte: lascialo vuoto per non avere limiti.</li>' : '') +
+      (rj.pmin ? '<li>Il filtro «Abitanti giocatore, minimo» (' + N(pmin) + ') ne toglie una parte.</li>' : '') +
+      (rj.vmin ? '<li>Il filtro «Abitanti villaggio, minimo» (' + N(vmin) + ') ne toglie una parte.</li>' : '') +
+      (rj.cap ? '<li>Il filtro «Capitali» ne toglie una parte.</li>' : '') +
+      (rj.ex ? '<li>«Escludi giocatori o alleanze» ne toglie una parte.</li>' : '') +
+      (!farN && !nDmin && !flHidden && !rj.pmax && !rj.pmin && !rj.vmin && !rj.cap && !rj.ex ? '<li>Nessun giocatore risulta fermo nel periodo scelto: prova «Crescita massima giocatore» più alta.</li>' : '') +
       '<li>Controlla che X e Y siano le coordinate giuste del tuo villaggio.</li></ul>' : '') +
     (res.length ? '<div class="kc" style="margin-top:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><label for="iPs" style="margin:0">Villaggi per pagina</label><select id="iPs" style="width:auto">' + [25, 50, 100, 200].map(n => '<option value="' + n + '"' + (n === PS ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
       '<label class="chk" style="margin:0"><input type="checkbox" id="iAll"> Seleziona tutta la pagina (' + show.length + ')</label>' +
