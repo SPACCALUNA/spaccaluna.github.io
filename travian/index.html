@@ -1927,7 +1927,7 @@ function calcI() {
   const FL = farmSet(map, wrap), hideFl = FL && I.fl !== false; let flHidden = 0;
   const fi = FL && FL.info;
   $('iFlN').innerHTML = !FLT.trim() ? 'Facoltativo: così l\'app ti mostra solo i villaggi che non hai ancora in lista.' : !fi ? '' : fi.tot ? 'Riconosciuti <b>' + fi.ok + '</b> villaggi su ' + fi.tot + ' nelle tue liste.' + (fi.miss.length ? ' Non trovati: ' + fi.miss.slice(0, 5).map(esc).join(', ') + (fi.miss.length > 5 ? '…' : '') + ' (rinominati o nati dopo mezzanotte).' : '') + (fi.own ? '' : ' Non trovo i tuoi villaggi nel testo: uso le coordinate X e Y.') : '<span class="warn">Nel testo non trovo villaggi delle liste: apri le liste prima di copiare la pagina.</span>';
-  const res = [], STK = new Map();
+  const res = [], STK = new Map(); let nDmin = 0, nDmax = 0, farN = null;
   for (const v of INOW) {
     if (v.t === 5 || v.uid === 1) { if (!I.nat) continue; } else if (!v.uid) continue;
     const pt = up.get(v.uid) || 0;
@@ -1939,7 +1939,7 @@ function calcI() {
     if (IOLD) { st = STK.get(v.uid); if (st === undefined) { st = 0; for (const h of IHIST) { if (!h.up.has(v.uid) || pt - h.up.get(v.uid) > I.inc) break; st = h.diff; } STK.set(v.uid, st); }
       if (st < effMin) continue; dP = pt - IOLD.up.get(v.uid); dV = IOLD.vp.has(v.vid) ? v.pop - IOLD.vp.get(v.vid) : null; }
     const dx = wrap(v.x - I.x), dy = wrap(v.y - I.y), d = Math.sqrt(dx * dx + dy * dy);
-    if (dmin != null && d < dmin) continue; if (dmax != null && d > dmax) continue;
+    if (dmin != null && d < dmin) { nDmin++; continue; } if (dmax != null && d > dmax) { if (!farN || d < farN.d) farN = {v, d}; nDmax++; continue; }
     if (hideFl && FL.set.has(v.vid)) { flHidden++; continue; }
     res.push({v, d, pt, dP, dV, st, h: hrs(d)});
   }
@@ -1956,6 +1956,12 @@ function calcI() {
     '<div class="big" style="margin-top:10px">' + N(res.length) + '</div><div class="cap">' + (IOLD ? 'villaggi inattivi' : 'villaggi trovati') + ' di ' + N(players) + (players === 1 ? ' giocatore' : ' giocatori') + '</div>' + (flHidden ? '<p class="note" style="margin:4px 0 0">' + N(flHidden) + (flHidden === 1 ? ' villaggio già nelle liste nascosto.' : ' villaggi già nelle liste nascosti.') + '</p>' : '') +
     (!IOLD ? '<p class="note warn">Manca il confronto con un giorno precedente: per ora vedi tutti i villaggi che passano i filtri, attivi compresi.</p>' : '') +
     (IOLD && I.min > maxDiff ? '<p class="note warn">Per «fermo da almeno ' + I.min + ' giorni» servono i dati di ' + I.min + ' giorni fa, ma lo storico arriva a ' + maxDiff + (maxDiff === 1 ? ' giorno' : ' giorni') + ': per ora uso ' + maxDiff + '. Ogni notte si aggiunge un giorno.</p>' : '') +
+    (!res.length ? '<div class="verdict no" style="margin-top:10px;font-size:clamp(20px,4vw,28px)">Nessun villaggio con questi filtri</div><ul class="note" style="padding-left:18px;display:grid;gap:4px">' +
+      (farN ? '<li>Entro ' + N(dmax) + ' campi da ' + I.x + '|' + I.y + ' non c\'è nessun ' + (IOLD ? 'inattivo' : 'villaggio') + '. Il più vicino è a <b>' + N(farN.d, 1) + ' campi</b> (' + farN.v.x + '|' + farN.v.y + '): aumenta «Distanza massima» o lasciala vuota.</li>' : '') +
+      (nDmin ? '<li>' + N(nDmin) + ' villaggi sono più vicini della «Distanza minima».</li>' : '') +
+      (flHidden ? '<li>' + N(flHidden) + ' villaggi sono nascosti perché sono già nelle tue liste farm.</li>' : '') +
+      (!farN && !nDmin && !flHidden ? '<li>Nessun villaggio passa i filtri di abitanti, capitali o esclusioni: prova ad allargarli.</li>' : '') +
+      '<li>Controlla che X e Y siano le coordinate giuste del tuo villaggio.</li></ul>' : '') +
     (res.length ? '<div class="kc" style="margin-top:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><label for="iPs" style="margin:0">Villaggi per pagina</label><select id="iPs" style="width:auto">' + [25, 50, 100, 200].map(n => '<option value="' + n + '"' + (n === PS ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
       '<label class="chk" style="margin:0"><input type="checkbox" id="iAll"> Seleziona tutta la pagina (' + show.length + ')</label>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" id="iOpen">Apri i selezionati</button><button type="button" class="btn2" id="iNext">Apri uno alla volta</button></div>' +
@@ -1964,7 +1970,7 @@ function calcI() {
     (res.length ? pager('a') + '<div class="scroll" style="margin-top:10px"><table id="iTab"><thead><tr><th aria-label="Seleziona"></th><th>Dist.</th><th>Coord.</th><th>Andata</th><th style="text-align:left">Villaggio · giocatore</th><th>Abitanti</th>' + (IOLD ? '<th>Fermo da</th>' : '') + '<th>A/R</th></tr></thead><tbody>' +
       show.map(r => '<tr><td><input type="checkbox" class="isel" data-vid="' + r.v.vid + '"' + (ISEL.has(r.v.vid) ? ' checked' : '') + ' aria-label="Seleziona ' + esc(r.v.vn) + '" style="width:20px;height:20px"></td><td>' + N(r.d, 1) + '</td><td>' + (gh ? '<a href="' + vUrl(r.v) + '" target="_blank" rel="noopener" style="color:var(--sky)">' + r.v.x + '|' + r.v.y + '</a>' : r.v.x + '|' + r.v.y) + '</td><td>' + T(Math.round(r.h * 3600)) + '</td><td class="nm" style="text-align:left">' + esc(r.v.vn) + (r.v.cap ? ' <span class="tag">capitale</span>' : '') + (FL && !hideFl && FL.set.has(r.v.vid) ? ' <span class="tag" style="background:var(--gold,#f2c14e)">in lista</span>' : '') + '<small>' + esc(r.v.pn) + (r.v.an ? ' [' + esc(r.v.an) + ']' : '') + ' · ' + esc(tn(r.v.t)) + ' · ' + N(r.pt) + ' ab. in tutto</small></td><td>' + N(r.v.pop) + '</td>' +
         (IOLD ? '<td>' + (r.st >= maxDiff ? '≥ ' : '') + r.st + ' g' + (r.dP ? '<small style="display:block;color:var(--dim)">' + (r.dP > 0 ? '+' : '') + N(r.dP) + ' ab.</small>' : '') + '</td>' : '') + '<td>' + T(Math.round(r.h * 7200)) + '</td></tr>').join('') +
-      '</tbody></table></div>' + pager('b') : '<p class="note">Nessun villaggio passa i filtri.</p>') +
+      '</tbody></table></div>' + pager('b') : '') +
     '<p class="note">Distanza con la mappa che si chiude ai bordi. Tempi con ' + esc(it(UN[I.t][I.u])) + ' a velocità x' + S.tsp + (I.ts ? ', piazza del torneo ' + I.ts : '') + (I.bo ? ', stivali ' + I.bo + '%' : '') + '. «Fermo da» indica da quanti giorni il giocatore non cresce di abitanti (≥ quando lo storico non va più indietro). I dati sono quelli di mezzanotte.</p>';
   const selRows = () => show.filter(r => ISEL.has(r.v.vid));
   const selInfo = () => { const n = selRows().length, sh = show.length; if (!$('iSelN')) return;
