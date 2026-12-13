@@ -405,7 +405,7 @@ details{font-size:14px;color:var(--dim)}details summary{cursor:pointer;color:var
       </div>
       <h3 class="sub">Filtri</h3>
       <div class="two">
-        <div><label for="iInc">Crescita massima giocatore</label><input id="iInc" type="number" min="0" value="0"></div>
+        <div><label for="iInc">Crescita massima di un villaggio al giorno</label><input id="iInc" type="number" min="0" value="0"></div>
         <div><label for="iVmin">Abitanti villaggio, minimo</label><input id="iVmin" type="number" min="0" value="50"></div>
       </div>
       <div class="two">
@@ -1931,6 +1931,8 @@ function calcI() {
   const maxAbs = INOW.reduce((m, v) => Math.max(m, Math.abs(v.x), Math.abs(v.y)), 0), map = 2 * Math.max(200, maxAbs) + 1;
   const wrap = d => { d = Math.abs(d) % map; return Math.min(d, map - d); };
   const up = new Map(); INOW.forEach(v => up.set(v.uid, (up.get(v.uid) || 0) + v.pop));
+  // villaggi di ogni giocatore: inattivo = nessun suo villaggio cresce, giorno per giorno (stessa regola di Travco)
+  const PV = new Map(); INOW.forEach(v => { if (!PV.has(v.uid)) PV.set(v.uid, []); PV.get(v.uid).push(v); });
   const ex = String(I.ex || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   const num = v => v === '' || v == null || !isFinite(+v) ? null : +v;
   const nz = v => { const n = num(v); return n ? n : null; }, vmin = num(I.vmin), pmin = num(I.pmin), pmax = nz(I.pmax), dmin = num(I.dmin), dmax = nz(I.dmax);
@@ -1948,7 +1950,7 @@ function calcI() {
     if (ex.length && (ex.includes(String(v.pn).toLowerCase()) || ex.includes(String(v.an).toLowerCase()) || ex.includes(String(v.uid)))) { rj.ex++; continue; }
     let dP = null, dV = null;
     let st = null;
-    if (IOLD) { st = STK.get(v.uid); if (st === undefined) { st = 0; for (const h of IHIST) { if (!h.up.has(v.uid) || pt - h.up.get(v.uid) > I.inc) break; st = h.diff; } STK.set(v.uid, st); }
+    if (IOLD) { st = STK.get(v.uid); if (st === undefined) { st = 0; let prev = null; for (const h of IHIST) { let ok = true; for (const x of PV.get(v.uid) || []) { const cur = prev ? prev.get(x.vid) : x.pop; if (cur == null || !h.vp.has(x.vid) || cur - h.vp.get(x.vid) > I.inc) { ok = false; break; } } if (!ok) break; st = h.diff; prev = h.vp; } STK.set(v.uid, st); }
       if (st < effMin) continue; dP = pt - IOLD.up.get(v.uid); dV = IOLD.vp.has(v.vid) ? v.pop - IOLD.vp.get(v.vid) : null; }
     const dx = wrap(v.x - I.x), dy = wrap(v.y - I.y), d = Math.sqrt(dx * dx + dy * dy);
     if (dmin != null && d < dmin) { nDmin++; continue; } if (dmax != null && d > dmax) { if (!farN || d < farN.d) farN = {v, d}; nDmax++; continue; }
@@ -1977,7 +1979,7 @@ function calcI() {
       (rj.vmin ? '<li>Il filtro «Abitanti villaggio, minimo» (' + N(vmin) + ') ne toglie una parte.</li>' : '') +
       (rj.cap ? '<li>Il filtro «Capitali» ne toglie una parte.</li>' : '') +
       (rj.ex ? '<li>«Escludi giocatori o alleanze» ne toglie una parte.</li>' : '') +
-      (!farN && !nDmin && !flHidden && !rj.pmax && !rj.pmin && !rj.vmin && !rj.cap && !rj.ex ? '<li>Nessun giocatore risulta fermo nel periodo scelto: prova «Crescita massima giocatore» più alta.</li>' : '') +
+      (!farN && !nDmin && !flHidden && !rj.pmax && !rj.pmin && !rj.vmin && !rj.cap && !rj.ex ? '<li>Nessun giocatore risulta fermo nel periodo scelto: prova «Crescita massima di un villaggio al giorno» più alta.</li>' : '') +
       '<li>Controlla che X e Y siano le coordinate giuste del tuo villaggio.</li></ul>' : '') +
     (res.length ? '<div class="kc" style="margin-top:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><label for="iPs" style="margin:0">Villaggi per pagina</label><select id="iPs" style="width:auto">' + [25, 50, 100, 200].map(n => '<option value="' + n + '"' + (n === PS ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
       '<label class="chk" style="margin:0"><input type="checkbox" id="iAll"> Seleziona tutta la pagina (' + show.length + ')</label>' +
@@ -1988,7 +1990,7 @@ function calcI() {
       show.map(r => '<tr><td><input type="checkbox" class="isel" data-vid="' + r.v.vid + '"' + (ISEL.has(r.v.vid) ? ' checked' : '') + ' aria-label="Seleziona ' + esc(r.v.vn) + '" style="width:20px;height:20px"></td><td>' + N(r.d, 1) + '</td><td>' + (gh ? '<a href="' + vUrl(r.v) + '" target="_blank" rel="noopener" style="color:var(--sky)">' + r.v.x + '|' + r.v.y + '</a>' : r.v.x + '|' + r.v.y) + '</td><td>' + T(Math.round(r.h * 3600)) + '</td><td class="nm" style="text-align:left">' + esc(r.v.vn) + (r.v.cap ? ' <span class="tag">capitale</span>' : '') + (FL && !hideFl && FL.set.has(r.v.vid) ? ' <span class="tag" style="background:var(--gold,#f2c14e)">in lista</span>' : '') + '<small>' + esc(r.v.pn) + (r.v.an ? ' [' + esc(r.v.an) + ']' : '') + ' · ' + esc(tn(r.v.t)) + ' · ' + N(r.pt) + ' ab. in tutto</small></td><td>' + N(r.v.pop) + '</td>' +
         (IOLD ? '<td>' + (r.st >= maxDiff ? '≥ ' : '') + r.st + ' g' + (r.dP ? '<small style="display:block;color:var(--dim)">' + (r.dP > 0 ? '+' : '') + N(r.dP) + ' ab.</small>' : '') + '</td>' : '') + '<td>' + T(Math.round(r.h * 7200)) + '</td></tr>').join('') +
       '</tbody></table></div>' + pager('b') : '') +
-    '<p class="note">Distanza con la mappa che si chiude ai bordi. Tempi con ' + esc(it(UN[I.t][I.u])) + ' a velocità x' + S.tsp + (I.ts ? ', arena ' + I.ts : '') + (I.bo ? ', stivali ' + I.bo + '%' : '') + '. «Fermo da» indica da quanti giorni il giocatore non cresce di abitanti (≥ quando lo storico non va più indietro). I dati sono quelli di mezzanotte.</p>';
+    '<p class="note">Distanza con la mappa che si chiude ai bordi. Tempi con ' + esc(it(UN[I.t][I.u])) + ' a velocità x' + S.tsp + (I.ts ? ', arena ' + I.ts : '') + (I.bo ? ', stivali ' + I.bo + '%' : '') + '. «Fermo da» indica da quanti giorni nessun villaggio del giocatore cresce di abitanti, giorno per giorno: chi perde un villaggio ma fa crescere gli altri resta attivo (≥ quando lo storico non va più indietro). I dati sono quelli di mezzanotte.</p>';
   const selRows = () => show.filter(r => ISEL.has(r.v.vid));
   const selInfo = () => { const n = selRows().length, sh = show.length; if (!$('iSelN')) return;
     $('iAll').checked = n > 0 && n === sh; $('iAll').indeterminate = n > 0 && n < sh;
