@@ -1,12 +1,12 @@
 {
-  "versioneDati": 17,
+  "versioneDati": 18,
   "file": "dati.json",
   "richiedeMotore": 2,
-  "impronta": "e7f2bc737544e41b",
+  "impronta": "d5195bfa68077c02",
   "avviso": {
-    "id": "bando-gdf-1640b",
-    "testo": "Uscito il bando GdF per 1.640 Allievi Finanzieri: domande entro il 2 gennaio, preselezione dal 21 gennaio. Allenati subito qui nell'app!",
-    "concorso": "gdf-allievi-finanzieri",
-    "scadenza": "2027-01-21"
+    "id": "docenti-2027",
+    "testo": "Concorso docenti 2027: 13.868 posti tra infanzia, primaria e secondaria. Domande su inPA entro il 30 dicembre. Allenati con la prova ufficiale da 50 quiz!",
+    "concorso": "docenti-primaria",
+    "scadenza": "2026-12-30"
   }
 }
