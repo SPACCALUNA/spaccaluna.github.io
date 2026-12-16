@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- © 2026 SPACCALUNA Software - Spacca il Concorso. Tutti i diritti riservati. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0824">
+<title>Spacca il Concorso — SPACCALUNA Software</title>
+<link rel="icon" href="risorse/icona/favicon-192.png">
+<link rel="apple-touch-icon" href="risorse/icona/icona-play-store-512.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spacca il Concorso">
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+<div id="app" class="nascosto"></div>
+<div id="toast"></div>
+<div id="modale" class="nascosto"><div class="modale-box"></div></div>
+
+<!-- 1) logo d'apertura ufficiale -->
+<script src="js/spaccaluna-logo.js"></script>
+<!-- 2) motore (da non toccare per aggiungere contenuti) -->
+<script src="js/motore.js"></script>
+<!-- 3) elenco dei file di dati -->
+<script src="dati/catalogo.js"></script>
+<!-- 4) testo dell'informativa privacy (lo usa anche privacy.html) -->
+<script src="dati/privacy-testo.js"></script>
+<!-- 5) punti, gradi, medaglie e «Sfida un amico» -->
+<script src="js/gioco.js"></script>
+<!-- 6) classifiche online settimanali (Firebase) -->
+<script src="js/classifica.js"></script>
+<!-- 7) schermate -->
+<script src="js/app.js"></script>
+</body>
+</html>
