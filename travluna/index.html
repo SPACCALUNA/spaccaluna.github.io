@@ -5,7 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TravLuna — SPACCALUNA Software</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +41,90 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
 <symbol id="g-set" viewBox="0 0 32 32"><path d="M5.5 18.5C5.5 8.5 26.5 8.5 26.5 18.5z" fill="#fff"/><path d="M11 18V11.5M16 18V9.5M21 18v-6.5" stroke="currentColor" stroke-width="1.3"/><rect x="4" y="18.5" width="24" height="4.2" rx="1" fill="#fff"/><circle cx="10" cy="25" r="3.6" fill="#fff"/><circle cx="22" cy="25" r="3.6" fill="#fff"/><circle cx="10" cy="25" r="1.3" fill="currentColor"/><circle cx="22" cy="25" r="1.3" fill="currentColor"/></symbol>
 <symbol id="g-paw" viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="7" ry="6" fill="#fff"/><ellipse cx="7.5" cy="13" rx="2.8" ry="3.4" fill="#fff"/><ellipse cx="13" cy="8.5" rx="2.8" ry="3.4" fill="#fff"/><ellipse cx="19" cy="8.5" rx="2.8" ry="3.4" fill="#fff"/><ellipse cx="24.5" cy="13" rx="2.8" ry="3.4" fill="#fff"/></symbol>
 </defs></svg>
+<style>
+/* --- layout: menu laterale su PC, home a riquadri e barra in basso su telefono --- */
+#side,#mbar,#tabs,#iBar{display:none}
+.ptitle{display:none;font-family:Cinzel,Georgia,serif;color:var(--ink);margin:0 0 18px;font-size:34px;line-height:1.1}
+.sbrand{display:flex;align-items:center;gap:10px;padding:0 8px 6px;text-decoration:none;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:23px;color:var(--gold)}
+.moonI{width:28px;height:28px;flex:none;border-radius:50%;background:var(--gold);position:relative;overflow:hidden}
+.moonI::after{content:"";position:absolute;left:12px;top:-2px;width:3px;height:32px;background:#0f0b2b;transform:rotate(12deg)}
+.gh{margin:18px 10px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--sky)}
+#snav{display:block;margin:0;padding:0;overflow:visible}#tabs{margin:0;overflow:visible}
+#snav a{display:block;flex:none;padding:7px 12px;border:0;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;line-height:1.3}
+#snav a:hover{background:#241c5c}
+#snav a[aria-current=page]{background:var(--gold);color:#1b1546;font-weight:800}
+#sSrv .srv{flex-direction:column;background:none;border:0;padding:0}
+#sSrv .srv div,#sSrv .srv div.srvT{width:auto}
+#mbar{align-items:center;gap:10px}
+#mBack{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:12px;background:var(--pan);border:1px solid var(--line)}
+#mTitle{flex:1;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:22px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;background:#241c5c;border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:4px 2px;background:none;border:0;border-radius:12px;color:var(--dim);font-size:11px;font-weight:700}
+#tabs button[aria-current=true]{color:var(--gold)}
+#tabs svg{width:22px;height:22px}
+#home .hsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:linear-gradient(160deg,var(--pan2),var(--pan));border:1px solid #4b3fa0;border-radius:20px;padding:16px}
+#home .hsum a{text-decoration:none;color:inherit;display:block}
+#home .hsum b{display:block;font-family:Cinzel,Georgia,serif;font-size:clamp(22px,6vw,30px);color:var(--gold);line-height:1.05;white-space:nowrap}
+#home .hsum b.warnN{color:#ff9b8a}
+#home .hsum span{display:block;font-size:12px;color:var(--dim);margin-top:6px;line-height:1.3}
+#home .hgh{margin:24px 0 10px;font-family:Inter,system-ui,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);scroll-margin-top:80px}
+#home .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+#home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:92px;padding:14px 10px;background:var(--pan);border:1px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;line-height:1.25;hyphens:auto;overflow-wrap:anywhere}
+#home .tile:hover{border-color:var(--gold)}
+#home .tile svg{width:24px;height:24px}
+#hSrv .srv{background:var(--pan)}
+#iBar{gap:8px}
+#iBar button{min-height:48px;border-radius:14px;font-weight:800;font-size:14px;padding:0 12px}
+#iBar .go{flex:1;background:var(--gold);color:#1b1546;border:0}
+@media (min-width:1000px){
+  #side{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;width:248px;background:#15103c;border-right:1px solid var(--line);padding:20px 12px;overflow-y:auto;z-index:20}
+  body{padding-left:248px}
+  header.band{display:none}
+  .ptitle{display:block}
+  .dupT{display:none}
+  #sSrv{margin-top:auto;padding:14px 6px 0;border-top:1px solid var(--line)}
+  #home .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+@media (max-width:999.98px){
+  header.band{display:none}
+  #mbar{display:flex;position:sticky;top:0;z-index:30;padding:10px 14px;background:rgba(15,11,43,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pan);border-top:1px solid var(--line);padding:4px 6px calc(6px + env(safe-area-inset-bottom))}
+  body{padding-bottom:90px}
+  body.iact{padding-bottom:156px}
+  body.iact #iBar{display:flex;position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:29;padding:10px 14px;background:rgba(27,21,70,.97);border-top:1px solid var(--line)}
+  main.band{padding-top:12px!important}
+  #inattivi #iOut{order:-1}
+  #iNext{display:none}
+  #iTab{display:block}#iTab thead{display:none}
+  #iTab tbody{display:grid;gap:10px}
+  #iTab tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:2px;padding:12px;background:var(--pan);border:1px solid var(--line);border-radius:16px}
+  #iTab tr.hi{border-color:var(--gold)}
+  #iTab td{padding:0;border:0;text-align:left;white-space:normal;background:none!important}
+  #iTab td:nth-child(1){grid-column:1;grid-row:1/4;padding-top:2px}
+  #iTab td:nth-child(5){grid-column:2;grid-row:1;font-weight:700}
+  #iTab td:nth-child(2){grid-column:3;grid-row:1;text-align:right;font-weight:700}
+  #iTab td:nth-child(2)::after{content:" campi";font-weight:400;font-size:12px;color:var(--dim)}
+  #iTab td:nth-child(3){grid-column:2;grid-row:2;font-size:13px}
+  #iTab td:nth-child(4){display:none}
+  #iTab td:nth-child(6){grid-column:2;grid-row:3;font-size:13px;color:var(--dim)}
+  #iTab td:nth-child(6)::after{content:" ab."}
+  #iTab td:nth-child(7):not(:last-child){grid-column:3;grid-row:3;text-align:right;font-size:13px;color:var(--dim)}
+  #iTab td:nth-child(7):not(:last-child)::before{content:"fermo da "}
+  #iTab td:last-child{grid-column:3;grid-row:2;text-align:right;font-size:13px;color:var(--dim)}
+  #iTab td:last-child::before{content:"A/R "}
+}
+</style>
+<aside id="side" aria-label="Menu">
+  <a class="sbrand" href="#home"><span class="moonI" aria-hidden="true"></span>TravLuna</a>
+  <nav id="snav" aria-label="Sezioni"></nav>
+  <div id="sSrv"></div>
+</aside>
+<div id="mbar">
+  <a id="mBack" href="#home" aria-label="Torna alla home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="#ecebff" stroke-width="2" fill="none"/></svg></a>
+  <span class="moonI" id="mMoon" aria-hidden="true"></span>
+  <div id="mTitle">TravLuna</div>
+  <a id="mSrv" class="mchip" href="#home" aria-label="Velocità del server">x3 · x2</a>
+</div>
 
 <style>
 header{padding-bottom:0}
@@ -109,6 +192,14 @@ tr.hi td{background:#2a2170}
 .army td.nm{min-width:0}.army th,.army td{padding:6px 4px}.army td:nth-child(2) input{width:88px!important}.army td:nth-child(3) input{width:56px!important}.army td input{min-height:38px;padding:6px 8px;text-align:right}
 </style>
 <main class="band" style="padding-top:18px"><div class="wrap">
+<h1 id="ptitle" class="ptitle"></h1>
+<section id="home">
+  <div class="hsum"><a href="#inattivi" id="hS1"></a><a href="#farm" id="hS2"></a><a href="#deposito" id="hS3"></a></div>
+  <div id="hGroups"></div>
+  <h2 class="hgh">Il tuo server</h2>
+  <div id="hSrv"></div>
+</section>
+
 
 <style>
 .lbl{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
@@ -588,6 +679,8 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding-bottom:40px}
 .brandRow .nameTxt{font-size:12px;letter-spacing:.24em;text-transform:uppercase;font-weight:800;background:linear-gradient(90deg,#8fd6ff,#fff 45%,#ffd24a);-webkit-background-clip:text;background-clip:text;color:transparent}
 footer a{color:var(--sky)}
 </style>
+<nav id="tabs" aria-label="Gruppi di strumenti"></nav>
+<div id="iBar"><button type="button" id="iBarF">Filtri</button><button type="button" id="iBarC">Cerca</button><button type="button" id="iBarN" class="go">Apri il prossimo</button></div>
 <footer class="band">
   <div class="brandRow"><span class="moon"></span><span class="nameTxt">Spaccaluna Software</span></div>
   © 2026 SPACCALUNA Software · TravLuna<br>
@@ -2425,12 +2518,97 @@ document.addEventListener('click', async e => {
   pasteBox(id, ''); el.focus();
   if (msg) msg.innerHTML = 'Il browser non mi lascia leggere gli appunti: ho svuotato la casella, ora incolla tu (Ctrl+V, oppure tieni premuto e scegli «Incolla»).';
 });
+// ===== Layout: menu laterale su PC, home a riquadri con barra in basso su telefono =====
+const SEZ = {home: 'TravLuna', consigli: 'Consigliami', account: 'Piano truppaggio', sviluppo: 'Sviluppo villaggio', addestramento: 'Addestramento', truppe: 'Truppe', edifici: 'Edifici', viaggio: 'Viaggio', inattivi: 'Ricerca inattivi', farm: 'Analisi farm', oasi: 'Oasi', deposito: 'Magazzino', esercito: 'Esercito', catapulte: 'Catapulte', fabbro: 'Fucina', cultura: 'Punti cultura'};
+const SEZ_SHORT = {inattivi: 'Inattivi'};
+const GRP = [
+  {id: 'razzie', name: 'Razzie', items: ['inattivi', 'farm', 'oasi', 'viaggio']},
+  {id: 'truppe', name: 'Truppe', items: ['addestramento', 'esercito', 'fabbro', 'catapulte', 'truppe']},
+  {id: 'villaggio', name: 'Villaggio', items: ['sviluppo', 'deposito', 'edifici', 'cultura']},
+  {id: 'strategia', name: 'Strategia', items: ['consigli', 'account']}
+];
+const ICO = {
+  inattivi: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
+  farm: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  oasi: '<path d="M3 19c3-5 15-5 18 0"/><path d="M12 15V6M12 6c-3 0-5 2-6 4M12 6c3 0 5 2 6 4"/>',
+  viaggio: '<path d="M4 20L20 4M13 4h7v7"/>',
+  addestramento: '<path d="M5 19L19 5M14 5h5v5M5 14l5 5"/>',
+  esercito: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
+  fabbro: '<path d="M4 20h16M7 16h10l-2-7H9zM12 9V4"/>',
+  catapulte: '<circle cx="7" cy="17" r="3"/><path d="M9.5 15L20 5"/>',
+  truppe: '<path d="M6 4h12v16H6zM9 9h6M9 13h6"/>',
+  sviluppo: '<path d="M12 20V10M12 10c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+  deposito: '<path d="M3 10l9-6 9 6v10H3zM8 20v-6h8v6"/>',
+  edifici: '<path d="M5 20V8l7-4 7 4v12M9 20v-5h6v5"/>',
+  cultura: '<path d="M12 3l2.6 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.4z"/>',
+  consigli: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  account: '<path d="M4 18l5-6 4 3 7-9"/>',
+  home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',
+  razzie: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
+  gtruppe: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
+  villaggio: '<path d="M3 10l9-6 9 6v10H3z"/>',
+  strategia: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'
+};
+const ico = (k, col) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="' + (col || 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
+const DESK = window.matchMedia('(min-width: 1000px)');
+// menu laterale (PC)
+$('snav').innerHTML = GRP.map(g => '<div class="gh">' + g.name + '</div>' + g.items.map(k => '<a href="#' + k + '">' + esc(SEZ_SHORT[k] || SEZ[k]) + '</a>').join('')).join('');
+// riquadri della home (telefono)
+$('hGroups').innerHTML = GRP.map(g => '<h2 class="hgh" id="g-' + g.id + '">' + g.name + '</h2><div class="tiles">' + g.items.map(k => '<a class="tile" href="#' + k + '">' + ico(k, '#ffc933') + esc(SEZ_SHORT[k] || SEZ[k]) + '</a>').join('') + '</div>').join('');
+// barra in basso (telefono)
+$('tabs').innerHTML = [['home', 'Home']].concat(GRP.map(g => [g.id, g.name])).map(([id, n]) => '<button type="button" data-g="' + id + '">' + ico(id === 'truppe' ? 'gtruppe' : id) + n + '</button>').join('');
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const g = b.dataset.g, go = () => { if (g === 'home') window.scrollTo(0, 0); else { const h = $('g-' + g); if (h) h.scrollIntoView({block: 'start'}); } document.querySelectorAll('#tabs [data-g]').forEach(x => x.setAttribute('aria-current', String(x === b))); };
+  if (location.hash !== '#home') { location.hash = 'home'; setTimeout(go, 140); } else go();
+});
+// le impostazioni del server stanno nel menu laterale su PC e nella home sul telefono
+const srvBox = document.querySelector('header .srv') || document.querySelector('.srv');
+function placeSrv() { const to = DESK.matches ? $('sSrv') : $('hSrv'); if (srvBox && srvBox.parentNode !== to) to.appendChild(srvBox); }
+const srvChip = () => { $('mSrv').textContent = 'x' + S.spd + ' · truppe x' + S.tsp; };
+['spd', 'tsp', 'srvT'].forEach(id => $(id).addEventListener('change', () => setTimeout(srvChip, 0)));
+// riepilogo della home: inattivi trovati, razziato oggi, primo deposito che si riempie
+let HFARM = {k: null, v: null};
+function renderHome() {
+  const n = (typeof INOW !== 'undefined' && INOW) ? IRES.length : null;
+  $('hS1').innerHTML = '<b>' + (n == null ? '—' : N(n)) + '</b><span>' + (n == null ? 'inattivi: dati in arrivo' : 'inattivi da razziare') + '</span>';
+  let txt = ''; try { txt = localStorage.getItem('sp-travcalc-fatx') || ''; } catch (e) {}
+  if (HFARM.k !== txt.length) { let s = null; try { const L = parseFarmPage(txt); if (L.length) s = add(L.flatMap(l => l.rows.map(r => r.today || 0))); } catch (e) {} HFARM = {k: txt.length, v: s}; }
+  $('hS2').innerHTML = '<b>' + (HFARM.v == null ? '—' : N(HFARM.v)) + '</b><span>' + (HFARM.v == null ? 'razziato oggi: incolla le liste in Analisi farm' : 'razziato oggi (all\'ultima copia della lista)') + '</span>';
+  const now = Date.now(); let first = null;
+  DP.v.forEach(v => dState(v, now).forEach(s => { if (s.ev != null && (!first || s.ev < first.ev)) first = s; }));
+  $('hS3').innerHTML = first ? '<b class="' + (first.ev < 3600 ? 'warnN' : '') + '">' + (first.ev > 0 ? T(first.ev).replace(/:\d\d$/, '') : (first.kind === 'pieno' ? 'pieno' : 'finito')) + '</b><span>' + (first.kind === 'pieno' ? 'al primo deposito pieno' : 'al grano finito') + '</span>' : '<b>—</b><span>magazzino: scrivi i tuoi numeri</span>';
+}
+// barra d'azione della ricerca inattivi sul telefono
+$('iBarF').addEventListener('click', () => { const c = document.querySelector('#inattivi .card.ctl'); if (c) c.scrollIntoView({block: 'start'}); });
+$('iBarC').addEventListener('click', () => { $('iGo').click(); });
+$('iBarN').addEventListener('click', () => { if ($('iNext')) $('iNext').click(); else { const o = $('iOut'); if (o) o.scrollIntoView({block: 'start'}); } });
+document.querySelectorAll('#consigli h2, #sviluppo h2, #inattivi h2').forEach(h => { if (['Consigliami', 'Sviluppo villaggio', 'Ricerca inattivi'].includes(h.textContent.trim())) h.classList.add('dupT'); });
+function layoutRoute(v, first) {
+  $('ptitle').textContent = v === 'home' ? 'Riepilogo' : SEZ[v] || '';
+  $('mTitle').textContent = v === 'home' ? 'TravLuna' : SEZ[v] || 'TravLuna';
+  $('mBack').style.display = v === 'home' ? 'none' : ''; $('mMoon').style.display = v === 'home' ? '' : 'none';
+  document.querySelectorAll('#snav a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const g = v === 'home' ? 'home' : (GRP.find(x => x.items.includes(v)) || {}).id;
+  document.querySelectorAll('#tabs [data-g]').forEach(b => b.setAttribute('aria-current', String(b.dataset.g === g)));
+  document.body.classList.toggle('iact', v === 'inattivi');
+  if (v === 'home') renderHome();
+  window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60);
+  document.title = (v === 'home' ? '' : (SEZ[v] || '') + ' · ') + 'TravLuna — SPACCALUNA Software';
+  if (typeof DTITLE !== 'undefined') DTITLE = document.title;
+}
+placeSrv(); srvChip();
+(DESK.addEventListener ? DESK.addEventListener('change', placeSrv) : DESK.addListener(placeSrv));
+setInterval(() => { if ($('home').classList.contains('on')) renderHome(); }, 5000);
+
 function all() { calcA(); calcP(); calcT(); calcE(); calcV(); calcX(); calcG(); calcI(); calcQ(); calcF(); calcC(); kGo(); calcO(); }
-const VIEWS = ['consigli','sviluppo','addestramento','account','truppe','edifici','viaggio','esercito','inattivi','farm','oasi','deposito','catapulte','fabbro','cultura'];
+const VIEWS = ['home','consigli','sviluppo','addestramento','account','truppe','edifici','viaggio','esercito','inattivi','farm','oasi','deposito','catapulte','fabbro','cultura'];
+let RFIRST = true;
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : VIEWS[0];
+  const hs = location.hash.slice(1), v = VIEWS.includes(hs) ? hs : (DESK.matches ? 'consigli' : 'home');
   VIEWS.forEach(x => $(x).classList.toggle('on', x === v));
   document.querySelectorAll('#nav a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  layoutRoute(v, RFIRST); RFIRST = false;
 }
 window.addEventListener('hashchange', route);
 route(); all();
