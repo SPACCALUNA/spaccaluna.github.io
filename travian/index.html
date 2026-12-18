@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- © 2026 SPACCALUNA Software - Calcolatore Travian. Tutti i diritti riservati. -->
+<!-- © 2026 SPACCALUNA Software - TravLuna. Tutti i diritti riservati. -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calcolatore Travian — SPACCALUNA Software</title>
+<title>TravLuna — SPACCALUNA Software</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -58,8 +58,8 @@ nav a[aria-current=page]{background:var(--gold);color:#1b1546;border-color:var(-
 <header class="band"><div class="wrap">
   <div class="top">
     <div>
-      <h1>Calcolatore Travian</h1>
-      <p>Truppe, edifici, viaggi ed eserciti per Travian Legends: Romani, Teutoni, Galli, Egiziani, Unni, Spartani e Vichinghi.</p>
+      <h1>TravLuna</h1>
+      <p>Il calcolatore per Travian Legends: truppe, edifici, viaggi, inattivi e farm. Romani, Teutoni, Galli, Egiziani, Unni, Spartani e Vichinghi.</p>
     </div>
     <div class="srv">
       <div><label for="spd">Velocità server</label><select id="spd"></select></div>
@@ -590,7 +590,7 @@ footer a{color:var(--sky)}
 </style>
 <footer class="band">
   <div class="brandRow"><span class="moon"></span><span class="nameTxt">Spaccaluna Software</span></div>
-  © 2026 SPACCALUNA Software · Calcolatore Travian<br>
+  © 2026 SPACCALUNA Software · TravLuna<br>
   Dati: <a href="http://travian.kirilloid.ru/">travian.kirilloid.ru</a> (codice aggiornato a gennaio 2019), versione Legends con Egizi e Unni. Edifici: <a href="https://knowledgebase.legends.travian.com/">knowledge base ufficiale di Travian Legends</a>. Spartani, Vichinghi, mercanti e velocità dei server: <a href="https://support.travian.com/it">centro assistenza Travian</a> e <a href="https://siegewise.com/en/travian/units/spartans">siegewise</a>. Community Week, regole di gioco, catapulte e fabbro: <a href="https://support.travian.com/en/collections/85-game-guides">guide del centro assistenza Travian</a>; formule delle catapulte: kirilloid.
 </footer>
 
@@ -2378,7 +2378,7 @@ function dRender() {
     if (al && first.ev <= al * 60) {
       html += '<div class="alarm">⚠ ' + esc(first.v.name) + ': ' + what(first) + (first.ev > 0 ? ' fra ' + T(first.ev) : ' adesso') + '. Spendi o sposta le risorse!</div>';
       const key = first.i + '-' + first.k + '-' + (first.v.t0 || DP.t0);
-      if (DFIRED !== key) { DFIRED = key; beep(); try { if (window.Notification && Notification.permission === 'granted') new Notification('Calcolatore Travian', {body: first.v.name + ': ' + what(first) + (first.ev > 0 ? ' fra ' + T(first.ev) : ' adesso')}); } catch (e) {} }
+      if (DFIRED !== key) { DFIRED = key; beep(); try { if (window.Notification && Notification.permission === 'granted') new Notification('TravLuna', {body: first.v.name + ': ' + what(first) + (first.ev > 0 ? ' fra ' + T(first.ev) : ' adesso')}); } catch (e) {} }
     }
     if (al && first.ev > 0) document.title = '⏳ ' + T(first.ev) + ' · ' + first.v.name; else document.title = DTITLE;
     html += '<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Villaggio</th><th>Risorsa</th><th>Adesso</th><th>Capienza</th><th></th><th>Prod./h</th><th>Si riempie fra</th></tr></thead><tbody>' +
