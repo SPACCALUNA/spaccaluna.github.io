@@ -422,7 +422,7 @@ details{font-size:14px;color:var(--dim)}details summary{cursor:pointer;color:var
       <label class="chk"><input id="iNat" type="checkbox"> Includi i villaggi dei Natar</label>
       <label class="chk"><input id="iNoA" type="checkbox"> Solo giocatori senza alleanza</label>
       <h3 class="sub">Già nelle liste razzie</h3>
-      <div><label for="iFlT">Incolla la pagina delle liste razzie</label><textarea id="iFlT" rows="3" style="width:100%;margin-top:4px;min-height:72px;font:inherit;font-size:15px;color:var(--ink);background:#120d36;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical" placeholder="In Travian apri Punto di raduno → Lista farm, apri tutte le liste, seleziona tutta la pagina, copia e incolla qui"></textarea></div>
+      <div><label for="iFlT">Incolla la pagina delle liste razzie</label><textarea id="iFlT" rows="3" style="width:100%;margin-top:4px;min-height:72px;font:inherit;font-size:15px;color:var(--ink);background:#120d36;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical" placeholder="In Travian apri Punto di raduno → Lista farm, apri tutte le liste, seleziona tutta la pagina, copia e incolla qui"></textarea><div class="flt" style="margin-top:6px"><button type="button" class="btn2" data-paste="iFlT">📋 Sostituisci con quello che hai copiato</button><button type="button" class="btn2" data-clear="iFlT">🗑 Svuota</button></div><p class="note" data-pmsg="iFlT" style="margin:4px 0 0" aria-live="polite"></p></div>
       <label class="chk"><input id="iFl" type="checkbox"> Nascondi i villaggi già nelle liste</label>
       <p class="note" id="iFlN" style="margin:0"></p>
       <h3 class="sub">Con quale truppa razzi</h3>
@@ -458,7 +458,7 @@ td.nm.fz{text-align:left;min-width:170px;max-width:240px}td.nm.fz small.adv{colo
   <div class="grid">
     <div class="card ctl">
       <p class="req" style="margin:0">Nel gioco apri <b>Punto di raduno → Lista farm</b>, seleziona tutta la pagina, copia e incolla qui. Leggo il bottino dell'ultimo raid e quello di oggi di ogni obiettivo.</p>
-      <div><label for="aTx">Pagina della lista farm</label><textarea id="aTx" class="ta" rows="5" placeholder="Incolla qui la pagina della lista farm"></textarea></div>
+      <div><label for="aTx">Pagina della lista farm</label><textarea id="aTx" class="ta" rows="5" placeholder="Incolla qui la pagina della lista farm"></textarea><div class="flt" style="margin-top:6px"><button type="button" class="btn2" data-paste="aTx">📋 Sostituisci con quello che hai copiato</button><button type="button" class="btn2" data-clear="aTx">🗑 Svuota</button></div><p class="note" data-pmsg="aTx" style="margin:4px 0 0" aria-live="polite"></p></div>
       <div class="two">
         <div><label for="fzTr">Popolo</label><select id="fzTr"></select></div>
         <div><label for="fzUn">Truppa che usi per razziare</label><select id="fzUn"></select></div>
@@ -2405,6 +2405,25 @@ $('dAl').addEventListener('change', () => { DP.al = +$('dAl').value; DFIRED = ''
 dTable();
 setInterval(() => { if ($('deposito').classList.contains('on') || +DP.al) dRender(); }, 1000);
 
+
+// --- pulsanti «Svuota» e «Sostituisci con quello che hai copiato» per le caselle dove si incolla la lista farm
+function pasteBox(id, txt) {
+  const el = $(id), msg = document.querySelector('[data-pmsg="' + id + '"]');
+  el.value = txt; el.dispatchEvent(new Event('input', {bubbles: true}));
+  if (id === 'aTx' && txt.trim()) calcFarm();
+  if (msg) msg.innerHTML = txt.trim() ? '<span class="ok">Lista sostituita.</span>' + (id === 'iFlT' ? ' Premi «Cerca inattivi» per aggiornare.' : '') : '';
+}
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-clear]'), p = e.target.closest('[data-paste]');
+  if (c) { pasteBox(c.dataset.clear, ''); const el = $(c.dataset.clear); el.focus(); const msg = document.querySelector('[data-pmsg="' + c.dataset.clear + '"]'); if (msg) msg.textContent = 'Casella vuota: ora incolla la lista aggiornata.'; return; }
+  if (!p) return;
+  const id = p.dataset.paste, el = $(id), msg = document.querySelector('[data-pmsg="' + id + '"]');
+  let txt = null;
+  try { if (navigator.clipboard && navigator.clipboard.readText) txt = await navigator.clipboard.readText(); } catch (err) { txt = null; }
+  if (txt && txt.trim()) { pasteBox(id, txt); return; }
+  pasteBox(id, ''); el.focus();
+  if (msg) msg.innerHTML = 'Il browser non mi lascia leggere gli appunti: ho svuotato la casella, ora incolla tu (Ctrl+V, oppure tieni premuto e scegli «Incolla»).';
+});
 function all() { calcA(); calcP(); calcT(); calcE(); calcV(); calcX(); calcG(); calcI(); calcQ(); calcF(); calcC(); kGo(); calcO(); }
 const VIEWS = ['consigli','sviluppo','addestramento','account','truppe','edifici','viaggio','esercito','inattivi','farm','oasi','deposito','catapulte','fabbro','cultura'];
 function route() {
