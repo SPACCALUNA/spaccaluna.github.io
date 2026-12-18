@@ -1967,9 +1967,16 @@ $('iAs').addEventListener('change', () => { I.as = $('iAs').value; iRead(); iRem
 // --- villaggi già nelle liste razzie: dal testo copiato della pagina Lista farm (nome, abitanti, distanza)
 const BIDI = /[‎‏‪-‮⁦-⁩﻿]/g;
 function parseFarm(txt) {
-  const t = String(txt || '').replace(BIDI, '').replace(/−/g, '-').replace(/\r/g, ''), own = [], seen = new Set(), tg = [];
-  for (const m of t.matchAll(/\(\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*\)/g)) { const k = m[1] + '|' + m[2]; if (!seen.has(k)) { seen.add(k); own.push({x: +m[1], y: +m[2]}); } }
-  for (const line of t.split('\n')) { const m = line.match(/^\s*\t+(.+?)\t+(\d{1,3}(?:[.,]\d{3})*)\t+(\d+(?:[.,]\d+)?)\s*$/); if (m) tg.push({name: m[1].trim(), pop: +m[2].replace(/[.,]/g, ''), dist: +m[3].replace(',', '.')}); }
+  const t = String(txt || '').replace(BIDI, '').replace(/−/g, '-').replace(/\r/g, ''), own = [], seen = new Set(), tg = [], L = t.split('\n');
+  // i tuoi villaggi: in fondo alla pagina il nome e sotto le coordinate
+  L.forEach((line, i) => { const m = line.match(/^\s*\(\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*\)\s*$/); if (!m) return; const k = m[1] + '|' + m[2]; if (seen.has(k)) return; seen.add(k); let j = i - 1; while (j >= 0 && !L[j].trim()) j--; own.push({x: +m[1], y: +m[2], name: j >= 0 ? L[j].trim() : ''}); });
+  for (const m of t.matchAll(/\(\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*\)/g)) { const k = m[1] + '|' + m[2]; if (!seen.has(k)) { seen.add(k); own.push({x: +m[1], y: +m[2], name: ''}); } }
+  // le liste sono raggruppate sotto il nome del villaggio da cui partono: la distanza è misurata da lì
+  const byName = new Map(own.filter(o => o.name).map(o => [o.name, o])); let src = null;
+  for (const line of L) {
+    if (!/^\s*\t/.test(line) && byName.has(line.trim())) { src = byName.get(line.trim()); continue; }
+    const m = line.match(/^\s*\t+(.+?)\t+(\d+(?:[.,]\d{3})*)\t+(\d+(?:[.,]\d+)?)\s*$/); if (m) tg.push({name: m[1].trim(), pop: +m[2].replace(/[.,]/g, ''), dist: +m[3].replace(',', '.'), src});
+  }
   return {own, tg};
 }
 let FLT = '', FLC = {key: null, set: null, info: null};
@@ -1983,10 +1990,12 @@ function farmSet(map, wrap) {
   const by = new Map(); INOW.forEach(v => { const k = norm(v.vn); if (!by.has(k)) by.set(k, []); by.get(k).push(v); });
   const set = new Set(), miss = [];
   for (const g of p.tg) {
-    const c = (by.get(norm(g.name)) || []).map(v => ({v, e: Math.min(...ds(v).map(d => Math.abs(d - g.dist)))}));
-    let best = c.filter(x => x.e <= 0.06).sort((a, b) => a.e - b.e || Math.abs(a.v.pop - g.pop) - Math.abs(b.v.pop - g.pop))[0];
+    const dd = v => g.src ? [Math.sqrt(wrap(v.x - g.src.x) ** 2 + wrap(v.y - g.src.y) ** 2)] : ds(v);
+    const c = (by.get(norm(g.name)) || []).map(v => ({v, e: Math.min(...dd(v).map(d => Math.abs(d - g.dist)))}));
+    // a parità di nome e distanza (nomi comuni come «01» o «New village») decide la popolazione più vicina
+    let best = c.filter(x => x.e <= 0.06).sort((a, b) => Math.abs(a.v.pop - g.pop) - Math.abs(b.v.pop - g.pop) || a.e - b.e)[0];
     if (!best) { const loose = c.filter(x => x.e <= 1.5); if (loose.length === 1) best = loose[0]; }
-    if (!best) { const alt = INOW.filter(v => Math.min(...ds(v).map(d => Math.abs(d - g.dist))) <= 0.06 && Math.abs(v.pop - g.pop) <= Math.max(3, g.pop * 0.03)); if (alt.length === 1) best = {v: alt[0]}; }
+    if (!best) { const alt = INOW.filter(v => Math.min(...dd(v).map(d => Math.abs(d - g.dist))) <= 0.06 && Math.abs(v.pop - g.pop) <= Math.max(3, g.pop * 0.03)); if (alt.length === 1) best = {v: alt[0]}; }
     if (best) set.add(best.v.vid); else miss.push(g.name);
   }
   FLC = {key, set, info: {tot: p.tg.length, ok: set.size, miss, own: p.own.length}};
