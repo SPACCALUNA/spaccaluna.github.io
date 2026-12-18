@@ -69,7 +69,7 @@ nav a[aria-current=page]{background:var(--gold);color:#1b1546;border-color:var(-
     </div>
   </div>
   <nav id="nav" aria-label="Sezioni">
-    <a href="#consigli">Consigliami</a><a href="#sviluppo">Sviluppo villaggio</a><a href="#addestramento">Addestramento</a><a href="#account">Piano truppaggio</a><a href="#truppe">Truppe</a><a href="#edifici">Edifici</a><a href="#viaggio">Viaggio</a><a href="#inattivi">Inattivi</a><a href="#esercito">Esercito</a><a href="#catapulte">Catapulte</a><a href="#fabbro">Fucina</a><a href="#cultura">Punti cultura</a>
+    <a href="#consigli">Consigliami</a><a href="#sviluppo">Sviluppo villaggio</a><a href="#addestramento">Addestramento</a><a href="#account">Piano truppaggio</a><a href="#truppe">Truppe</a><a href="#edifici">Edifici</a><a href="#viaggio">Viaggio</a><a href="#inattivi">Inattivi</a><a href="#farm">Analisi farm</a><a href="#oasi">Oasi</a><a href="#deposito">Magazzino</a><a href="#esercito">Esercito</a><a href="#catapulte">Catapulte</a><a href="#fabbro">Fucina</a><a href="#cultura">Punti cultura</a>
   </nav>
 </div></header>
 
@@ -439,6 +439,85 @@ details{font-size:14px;color:var(--dim)}details summary{cursor:pointer;color:var
     </div>
     <div class="card res" id="iOut" aria-live="polite"></div>
   </div>
+</section>
+
+<style>
+.ta{width:100%;margin-top:4px;min-height:72px;font:inherit;font-size:15px;line-height:1.4;color:var(--ink);background:#120d36;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.c-fermo{background:#5a1f2b;color:#ffd0c4}.c-vuoto{background:#4a2a12;color:#ffd9a8}.c-pieno{background:#1f4a32;color:#b8f5cf}.c-poco{background:#3a3170;color:#d8d0ff}.c-ok{background:#16334a;color:#bfe6ff}.c-mai{background:#2a2a3a;color:#c9c9d9}
+td.nm.fz{text-align:left;min-width:170px;max-width:240px}td.nm.fz small.adv{color:var(--ink);opacity:.85;margin-top:2px}
+.pb{height:10px;background:#120d36;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:70px}.pb i{display:block;height:100%;background:var(--gold)}.pb i.full{background:#ff8a7a}
+.g10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g10 label{font-size:13px}
+.flt{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.flt button{width:auto;padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer}.flt button[aria-pressed=true]{background:var(--gold);color:#1b1546;border-color:var(--gold)}
+.dv input{min-height:36px;padding:6px 8px;text-align:right;width:92px}
+.dv td.nm input{width:140px;text-align:left}
+.alarm{background:#5a1f2b;border:1px solid #ff8a7a;border-radius:12px;padding:10px 12px;margin-top:12px;color:#ffd0c4;font-weight:700}
+</style>
+<section id="farm">
+  <div class="grid">
+    <div class="card ctl">
+      <p class="req" style="margin:0">Nel gioco apri <b>Punto di raduno → Lista farm</b>, seleziona tutta la pagina, copia e incolla qui. Leggo il bottino dell'ultimo raid e quello di oggi di ogni obiettivo.</p>
+      <div><label for="aTx">Pagina della lista farm</label><textarea id="aTx" class="ta" rows="5" placeholder="Incolla qui la pagina della lista farm"></textarea></div>
+      <div class="two">
+        <div><label for="fzTr">Popolo</label><select id="fzTr"></select></div>
+        <div><label for="fzUn">Truppa che usi per razziare</label><select id="fzUn"></select></div>
+      </div>
+      <div class="two">
+        <div><label for="aFull">«Torna pieno» da</label><select id="aFull"><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></div>
+        <div><label for="aLow">«Rende poco» sotto</label><select id="aLow"><option value="20">20%</option><option value="30">30%</option><option value="50">50%</option></select></div>
+      </div>
+      <button type="button" class="btn" id="aGo" style="width:100%;font-size:17px;padding:14px">Analizza le liste farm</button>
+    </div>
+    <div class="card res" id="fzOut"><p class="note" style="margin:0">Incolla la pagina della lista farm e premi «Analizza le liste farm».</p></div>
+  </div>
+</section>
+
+<section id="oasi">
+  <div class="grid">
+    <div class="card ctl">
+      <h3 class="sub" style="margin-top:0">Animali nell'oasi</h3>
+      <div><label for="oTx">Puoi incollare la pagina dell'oasi (facoltativo)</label><textarea id="oTx" class="ta" rows="2" placeholder="Incolla qui la pagina dell'oasi con gli animali"></textarea></div>
+      <div class="g10" id="oAn"></div>
+      <h3 class="sub">Chi attacca</h3>
+      <div><label for="oTr">Popolo</label><select id="oTr"></select></div>
+      <div class="two">
+        <div><label for="oU1">Truppa</label><select id="oU1"></select></div>
+        <div><label for="oN1">Quante</label><input id="oN1" type="number" min="0" value="0"></div>
+      </div>
+      <div class="two">
+        <div><label for="oU2">Seconda truppa</label><select id="oU2"></select></div>
+        <div><label for="oN2">Quante</label><input id="oN2" type="number" min="0" value="0"></div>
+      </div>
+      <div><label for="oSm">Livello in fucina di queste truppe</label><input id="oSm" type="number" min="0" max="20" value="0"></div>
+      <label class="chk"><input id="oH" type="checkbox"> Mando anche l'eroe</label>
+      <div class="two">
+        <div><label for="oHs">Forza di combattimento dell'eroe</label><input id="oHs" type="number" min="0" value="0"></div>
+        <div><label for="oHc">L'eroe è</label><select id="oHc"><option value="1">A cavallo</option><option value="0">A piedi</option></select></div>
+      </div>
+      <div><label for="oMd">Tipo di attacco</label><select id="oMd"><option value="n">Attacco normale (uccidi tutti gli animali)</option><option value="r">Razzia</option></select></div>
+    </div>
+    <div class="card res" id="oOut"></div>
+  </div>
+</section>
+
+<section id="deposito">
+  <div class="card ctl">
+    <p class="req" style="margin:0">Quando si riempiono magazzino e granaio? Incolla le pagine del <b>Riepilogo villaggi</b> del gioco (schede <b>Risorse</b>, <b>Produzione</b> e <b>Capacità</b>) oppure scrivi i numeri a mano nella tabella.</p>
+    <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div><label for="dTr">Scheda «Risorse»</label><textarea id="dTr" class="ta" rows="2" placeholder="Incolla la scheda Risorse"></textarea></div>
+      <div><label for="dTp">Scheda «Produzione»</label><textarea id="dTp" class="ta" rows="2" placeholder="Incolla la scheda Produzione"></textarea></div>
+      <div><label for="dTc">Scheda «Capacità»</label><textarea id="dTc" class="ta" rows="2" placeholder="Incolla la scheda Capacità"></textarea></div>
+    </div>
+    <div id="dMsg" class="note" style="margin:0"></div>
+    <div class="scroll"><table class="dv"><thead><tr><th>Villaggio</th><th>Magazzino</th><th>Granaio</th><th>Legno</th><th>Argilla</th><th>Ferro</th><th>Grano</th><th>Prod. legno/h</th><th>Prod. argilla/h</th><th>Prod. ferro/h</th><th>Prod. grano/h</th><th></th></tr></thead><tbody id="dRows"></tbody></table></div>
+    <div class="flt" style="margin-top:0"><button type="button" class="btn2" id="dAdd">+ Aggiungi villaggio</button><button type="button" class="btn2" id="dNow">Riparti da adesso</button></div>
+    <div class="two">
+      <div><label for="dAl">Avvisami prima che si riempia</label><select id="dAl"><option value="0">No</option><option value="5">5 minuti prima</option><option value="10">10 minuti prima</option><option value="15">15 minuti prima</option><option value="30">30 minuti prima</option></select></div>
+      <div></div>
+    </div>
+  </div>
+  <div class="card res" id="dOut" style="margin-top:18px"></div>
 </section>
 
 <section id="catapulte">
@@ -2029,8 +2108,296 @@ function calcI() {
 function fallbackCopy(txt, done) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
 iRemoteInit().then(() => { if (!IREM) iRestore(); });
 
-function all() { calcA(); calcP(); calcT(); calcE(); calcV(); calcX(); calcG(); calcI(); calcQ(); calcF(); calcC(); kGo(); }
-const VIEWS = ['consigli','sviluppo','addestramento','account','truppe','edifici','viaggio','esercito','inattivi','catapulte','fabbro','cultura'];
+// ===== Analisi liste farm =====
+// Righe della lista farm del gioco: nome, abitanti, distanza; poi le truppe, l'ora dell'ultimo raid,
+// il bottino dell'ultimo raid e il bottino di oggi (colonne aggiunte da Travian nel rework dell'ottobre 2023).
+const BIDX = /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+const FA = {t: 6, u: 3, full: 95, low: 30};
+try { Object.assign(FA, JSON.parse(localStorage.getItem('sp-travcalc-fa') || '{}')); } catch (e) {}
+const saveFA = () => { try { localStorage.setItem('sp-travcalc-fa', JSON.stringify(FA)); } catch (e) {} };
+const raidUnits = t => UN[t].map((n, i) => [i, U(t, i)]).filter(([i, u]) => i < 6 && u.p > 0).map(([i]) => i);
+function aFillU() {
+  const t = +$('fzTr').value, list = raidUnits(t);
+  if (!list.includes(FA.u) || t !== FA.t) FA.u = list.includes(FA.u) ? FA.u : list.reduce((b, i) => U(t, i).p * U(t, i).v > U(t, b).p * U(t, b).v ? i : b, list[0]);
+  $('fzUn').innerHTML = opt(list.map(i => [i, it(UN[t][i]) + ' (porta ' + N(U(t, i).p) + ')']), FA.u);
+}
+$('fzTr').innerHTML = trOpts(PLAY, FA.t); aFillU();
+$('aFull').value = FA.full; $('aLow').value = FA.low;
+try { $('aTx').value = localStorage.getItem('sp-travcalc-fatx') || localStorage.getItem('sp-travcalc-farm') || ''; } catch (e) {}
+const isWhen = s => /^\d{1,2}:\d{2}(:\d{2})?$/.test(s) || /^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/.test(s) || /^(ieri|oggi|yesterday|today|gestern|heute)$/i.test(s);
+const intOf = s => parseInt(String(s).replace(/[.,'’\s]/g, ''), 10);
+function daysAgo(w) {
+  if (/^\d{1,2}:\d{2}/.test(w) || /^(oggi|today|heute)$/i.test(w)) return 0;
+  if (/^(ieri|yesterday|gestern)$/i.test(w)) return 1;
+  const m = w.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/); if (!m) return null;
+  const y = +m[3] < 100 ? 2000 + +m[3] : +m[3], d = new Date(y, +m[2] - 1, +m[1]), t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((t - d) / 86400000));
+}
+function parseFarmPage(txt) {
+  const lists = []; let cur = null, row = null, prev = '';
+  txt.replace(BIDX, '').split(/\r?\n/).forEach(raw => {
+    const t = raw.trim();
+    if (/^\d+\s*\/\s*\d+\s+(sotto attacco|under attack|unter angriff)/i.test(t)) { cur = {name: prev || 'Lista ' + (lists.length + 1), rows: []}; lists.push(cur); row = null; return; }
+    if (/^(aggiungi obiettivo|add target|ziel hinzuf)/i.test(t)) { row = null; return; }
+    if (cur && /^\t/.test(raw)) {
+      const p = raw.split('\t').map(s => s.trim()).filter(s => s !== '');
+      if (p.length >= 3 && /^[\d.,]+$/.test(p[p.length - 2]) && /^\d+([.,]\d+)?$/.test(p[p.length - 1])) {
+        row = {name: p.slice(0, -2).join(' '), pop: intOf(p[p.length - 2]), d: parseFloat(p[p.length - 1].replace(',', '.')), tr: 0, when: null, last: null, today: null, list: cur.name};
+        cur.rows.push(row); return;
+      }
+    }
+    if (row && t) {
+      if (row.when == null) { if (isWhen(t)) row.when = t; else if (/^\d[\d.]*$/.test(t)) row.tr += intOf(t); }
+      else if (/^-?\d[\d.,]*$/.test(t)) { if (row.last == null) row.last = intOf(t); else if (row.today == null) row.today = intOf(t); }
+      return;
+    }
+    if (t) prev = t;
+  });
+  return lists.filter(l => l.rows.length);
+}
+const ST = {fermo: ['Fermo', 0], vuoto: ['Vuoto', 1], pieno: ['Pieno', 2], poco: ['Rende poco', 3], ok: ['Va bene', 4], mai: ['Mai razziato', 5]};
+let AF = 'all', ARES = null, AFALL = false;
+function calcFarm() {
+  FA.t = +$('fzTr').value; FA.u = +$('fzUn').value; FA.full = +$('aFull').value; FA.low = +$('aLow').value; saveFA();
+  const txt = $('aTx').value; try { localStorage.setItem('sp-travcalc-fatx', txt); } catch (e) {}
+  const lists = parseFarmPage(txt), out = $('fzOut');
+  if (!lists.length) { out.innerHTML = '<p class="note warn" style="margin:0">Non trovo nessuna lista farm. Apri <b>Punto di raduno → Lista farm</b>, seleziona tutta la pagina (Ctrl+A sul PC), copia e incolla qui.</p>'; ARES = null; return; }
+  const u = U(FA.t, FA.u), cap = u.p, rows = [];
+  lists.forEach(l => l.rows.forEach(r => {
+    const tr = r.tr || 1, c = tr * cap, days = r.when != null ? daysAgo(r.when) : null, pct = r.last != null && c ? r.last / c : null;
+    let st = 'ok', adv = '';
+    if (r.when == null) { st = 'mai'; adv = 'Ancora nessun raid da questa lista.'; }
+    else if (days >= 2) { st = 'fermo'; adv = 'Fermo da ' + N(days) + ' giorni: guarda l\'ultimo rapporto.'; }
+    else if (!r.last) { st = 'vuoto'; adv = 'Torna vuoto: lo razzia qualcun altro o produce poco.'; }
+    else if (pct >= FA.full / 100) { st = 'pieno'; adv = 'Torna pieno: prova con ' + N(Math.ceil(tr * 1.5)) + ' truppe invece di ' + N(tr) + '.'; }
+    else if (pct < FA.low / 100) { const need = Math.max(1, Math.ceil(r.last * 1.25 / cap)); st = 'poco'; adv = need < tr ? 'Bastano ' + N(need) + ' truppe invece di ' + N(tr) + '.' : 'Rende poco: valuta se mandarlo meno spesso.'; }
+    rows.push(Object.assign({}, r, {tr, c, days, pct, st, adv}));
+  }));
+  rows.sort((a, b) => ST[a.st][1] - ST[b.st][1] || (b.days || 0) - (a.days || 0) || a.d - b.d);
+  ARES = {lists, rows};
+  renderFarm();
+}
+function renderFarm() {
+  if (!ARES) return;
+  const {lists, rows} = ARES, cnt = {}; rows.forEach(r => cnt[r.st] = (cnt[r.st] || 0) + 1);
+  const today = add(rows.map(r => r.today || 0)), raided = rows.filter(r => r.last != null && r.days != null && r.days < 2), avg = raided.length ? add(raided.map(r => r.last)) / raided.length : 0;
+  const avgPct = raided.length ? add(raided.map(r => r.pct || 0)) / raided.length : 0, u = U(FA.t, FA.u);
+  const sel = AF === 'all' ? rows : rows.filter(r => r.st === AF), show = AFALL ? sel : sel.slice(0, 50);
+  $('fzOut').innerHTML = '<div class="cap">' + N(lists.length) + (lists.length === 1 ? ' lista' : ' liste') + ' · ' + N(rows.length) + ' obiettivi · ' + esc(it(UN[FA.t][FA.u])) + ', porta ' + N(u.p) + '</div>' +
+    '<div class="big" style="margin-top:10px">' + N(today) + '</div><div class="cap">risorse razziate oggi con queste liste</div>' +
+    '<div class="kv">' +
+    '<div><b>' + N(avg) + '</b><span>bottino medio dell\'ultimo raid</span></div>' +
+    '<div><b>' + N(avgPct * 100) + '%</b><span>quanto tornano pieni in media</span></div>' +
+    '<div><b class="' + (cnt.fermo ? 'warn' : 'ok') + '">' + N(cnt.fermo || 0) + '</b><span>fermi da 2 giorni o più</span></div>' +
+    '<div><b class="' + (cnt.vuoto ? 'warn' : 'ok') + '">' + N(cnt.vuoto || 0) + '</b><span>tornati vuoti</span></div>' +
+    '<div><b>' + N(cnt.pieno || 0) + '</b><span>tornati pieni: servono più truppe</span></div>' +
+    '<div><b>' + N(cnt.poco || 0) + '</b><span>rendono poco: bastano meno truppe</span></div>' +
+    '</div>' +
+    '<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Lista</th><th>Obiettivi</th><th>Oggi</th><th>Vuoti</th><th>Fermi</th></tr></thead><tbody>' +
+    lists.map(l => { const rs = rows.filter(r => r.list === l.name); return '<tr><td>' + esc(l.name) + '</td><td>' + N(rs.length) + '</td><td>' + N(add(rs.map(r => r.today || 0))) + '</td><td>' + N(rs.filter(r => r.st === 'vuoto').length) + '</td><td>' + N(rs.filter(r => r.st === 'fermo').length) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>' +
+    '<div class="flt" id="aFlt">' + [['all', 'Tutti (' + rows.length + ')']].concat(Object.keys(ST).filter(k => cnt[k]).map(k => [k, ST[k][0] + ' (' + cnt[k] + ')'])).map(([k, l]) => '<button type="button" class="btn2" data-f="' + k + '" aria-pressed="' + (AF === k) + '">' + esc(l) + '</button>').join('') + '</div>' +
+    '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Stato</th><th>Obiettivo</th><th>Dist.</th><th>Truppe</th><th>Ultimo raid</th><th>Bottino</th><th>Pieno</th><th>Oggi</th></tr></thead><tbody>' +
+    show.map(r => '<tr><td><span class="chip c-' + r.st + '">' + ST[r.st][0] + '</span></td><td class="nm fz">' + esc(r.name) + '<small>' + esc(r.list) + ' · ' + N(r.pop) + ' ab.</small>' + (r.adv ? '<small class="adv">' + esc(r.adv) + '</small>' : '') + '</td><td>' + N(r.d, 1) + '</td><td>' + N(r.tr) + '</td><td>' + (r.when ? esc(r.when) : '—') + '</td><td>' + (r.last != null ? N(r.last) : '—') + '</td><td>' + (r.pct != null ? N(r.pct * 100) + '%' : '—') + '</td><td>' + (r.today != null ? N(r.today) : '—') + '</td></tr>').join('') +
+    '</tbody></table></div>' + (sel.length > show.length ? '<button type="button" class="btn2" data-all="1" style="width:100%;margin-top:10px">Mostra tutti (' + N(sel.length) + ')</button>' : '') +
+    '<ul class="note" style="padding-left:18px;display:grid;gap:4px">' +
+    '<li>«Bottino» e «Oggi» sono le colonne della lista farm del gioco: risorse portate a casa nell\'ultimo raid e in tutta la giornata, solo da questa lista.</li>' +
+    '<li>«Pieno» confronta il bottino con quanto possono portare le truppe dell\'obiettivo. Se in un obiettivo usi truppe diverse da quella scelta sopra, la percentuale è indicativa.</li>' +
+    '<li>L\'app non tocca il gioco: le modifiche alle liste le fai tu.</li></ul>';
+}
+$('aGo').addEventListener('click', calcFarm);
+$('fzTr').addEventListener('change', () => { FA.t = +$('fzTr').value; aFillU(); if (ARES) calcFarm(); });
+['fzUn', 'aFull', 'aLow'].forEach(id => $(id).addEventListener('change', () => { if (ARES) calcFarm(); }));
+$('fzOut').addEventListener('click', e => { if (e.target.closest('[data-all]')) { AFALL = true; renderFarm(); return; } const b = e.target.closest('[data-f]'); if (b) { AF = b.dataset.f; AFALL = false; renderFarm(); } });
+
+// ===== Pulizia oasi =====
+// Formule di battaglia di kirilloid (Travian 4): K = 2·(1,8592 − N^0,015) tra 1,2578 e 1,5;
+// attacco normale: chi vince perde (D/A)^K delle truppe; razzia: chi vince perde x/(1+x), chi perde 1/(1+x).
+// Esperienza dell'eroe = mantenimento in grano delle truppe nemiche uccise.
+const ANI_UP = [1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
+const OZ = {an: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 6, u1: 3, n1: 0, u2: -1, n2: 0, sm: 0, h: false, hs: 0, hc: '1', md: 'n'};
+try { Object.assign(OZ, JSON.parse(localStorage.getItem('sp-travcalc-oasi') || '{}')); } catch (e) {}
+$('oAn').innerHTML = UN[3].map((n, i) => '<div><label for="oA' + i + '">' + esc(it(n)) + ' <span class="cap" style="display:inline">dif. ' + U(3, i).di + '/' + U(3, i).dc + '</span></label><input id="oA' + i + '" type="number" min="0" value="' + (OZ.an[i] || 0) + '"></div>').join('');
+const fightUnits = t => UN[t].map((n, i) => i).filter(i => i < 6 && U(t, i).a > 0);
+function oFillU() {
+  const t = +$('oTr').value, list = fightUnits(t);
+  if (!list.includes(OZ.u1)) OZ.u1 = list.reduce((b, i) => U(t, i).a > U(t, b).a ? i : b, list[0]);
+  $('oU1').innerHTML = opt(list.map(i => [i, it(UN[t][i])]), OZ.u1);
+  $('oU2').innerHTML = opt([[-1, 'Nessuna']].concat(list.map(i => [i, it(UN[t][i])])), list.includes(OZ.u2) ? OZ.u2 : -1);
+}
+$('oTr').innerHTML = trOpts(PLAY, OZ.t); oFillU();
+['oN1', 'oN2', 'oSm', 'oHs'].forEach(id => $(id).value = OZ[{oN1: 'n1', oN2: 'n2', oSm: 'sm', oHs: 'hs'}[id]] || 0);
+$('oH').checked = !!OZ.h; $('oHc').value = OZ.hc; $('oMd').value = OZ.md;
+const kOf = n => clamp(2 * (1.8592 - Math.pow(Math.max(1, n), 0.015)), 1.2578, 1.5);
+// side: [{a, inf, n, hero}] contro animali an[]; restituisce le frazioni di perdita
+function battle(side, an, raid) {
+  let ai = 0, ac = 0, na = 0; side.forEach(s => { const v = s.a * s.n; if (s.inf) ai += v; else ac += v; na += s.n; });
+  const A = ai + ac, nd = add(an); if (!A) return null;
+  const D = add(an.map((n, i) => n * (U(3, i).di * ai / A + U(3, i).dc * ac / A)));
+  const K = kOf(na + nd); let la, ld;
+  if (!D) { la = 0; ld = 1; }
+  else if (!raid) { if (A > D) { la = Math.pow(D / A, K); ld = 1; } else { la = 1; ld = Math.pow(A / D, K); } }
+  else { const x = Math.pow(Math.min(A, D) / Math.max(A, D), K); if (A > D) { la = x / (1 + x); ld = 1 / (1 + x); } else { la = 1 / (1 + x); ld = x / (1 + x); } }
+  return {A, D, K, la, ld, win: A > D};
+}
+function minSafe(t, i, sm, an, raid, mx = 0) {
+  const u = U(t, i), a = upg(u, u.a, sm), lost = n => { const b = battle([{a, inf: u.inf, n}], an, raid); return b && b.win ? Math.round(n * b.la) : Infinity; };
+  let hi = 1; while (lost(hi) > mx && hi < 1e7) hi *= 2; if (hi >= 1e7) return null;
+  let lo = Math.floor(hi / 2); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (lost(m) > mx) lo = m; else hi = m; }
+  return hi;
+}
+function calcO() {
+  OZ.an = UN[3].map((_, i) => Math.max(0, Math.round(val('oA' + i)))); OZ.t = +$('oTr').value; OZ.u1 = +$('oU1').value; OZ.u2 = +$('oU2').value;
+  OZ.n1 = Math.max(0, Math.round(val('oN1'))); OZ.n2 = Math.max(0, Math.round(val('oN2'))); OZ.sm = clamp(Math.round(val('oSm')), 0, 20);
+  OZ.h = $('oH').checked; OZ.hs = Math.max(0, val('oHs')); OZ.hc = $('oHc').value; OZ.md = $('oMd').value;
+  try { localStorage.setItem('sp-travcalc-oasi', JSON.stringify(OZ)); } catch (e) {}
+  const an = OZ.an, nd = add(an), raid = OZ.md === 'r', t = OZ.t, out = $('oOut');
+  if (!nd) { out.innerHTML = '<p class="note" style="margin:0">Scrivi quanti animali ci sono nell\'oasi (li vedi cliccando l\'oasi sulla mappa), oppure incolla la pagina dell\'oasi.</p>'; return; }
+  const side = [];
+  [[OZ.u1, OZ.n1], [OZ.u2, OZ.n2]].forEach(([i, n]) => { if (i >= 0 && n > 0) { const u = U(t, i); side.push({i, a: upg(u, u.a, OZ.sm), inf: u.inf, n, u}); } });
+  if (OZ.h && OZ.hs > 0) side.push({hero: true, a: OZ.hs, inf: OZ.hc === '0', n: 1});
+  const b = battle(side, an, raid);
+  let html = '<div class="cap">' + N(nd) + ' animali · difesa contro fanteria ' + N(add(an.map((n, i) => n * U(3, i).di))) + ', contro cavalleria ' + N(add(an.map((n, i) => n * U(3, i).dc))) + '</div>';
+  if (b) {
+    const lost = side.map(s => s.hero ? null : Math.min(s.n, Math.round(s.n * b.la))), killed = an.map(n => b.ld >= 1 ? n : Math.round(n * b.ld));
+    const cost = add(side.map((s, k) => s.hero ? 0 : lost[k] * sum(s.u.c))), xp = add(killed.map((n, i) => n * ANI_UP[i])), hero = side.find(s => s.hero);
+    const hp = hero ? Math.min(100, Math.round(b.la * 100)) : null, none = add(lost.filter(x => x != null)) === 0 && (!hero || hp < 100);
+    html += '<div class="verdict ' + (b.win ? 'ok' : 'warn') + '" style="margin-top:10px">' + (b.win ? (none && !add(lost.filter(x => x != null)) ? 'Vinci senza perdite' : 'Vinci') : 'Perdi') + '</div>' +
+      '<div class="cap">Attacco ' + N(b.A) + ' contro difesa ' + N(b.D) + ' (' + (raid ? 'razzia' : 'attacco normale') + ')</div>' +
+      '<div class="kv">' + side.filter(s => !s.hero).map((s, k) => '<div><b class="' + (lost[side.indexOf(s)] ? 'warn' : 'ok') + '">' + N(lost[side.indexOf(s)]) + ' su ' + N(s.n) + '</b><span>' + esc(it(UN[t][s.i])) + ' perse</span></div>').join('') +
+      (hero ? '<div><b class="' + (hp >= 100 ? 'warn' : hp > 0 ? '' : 'ok') + '">' + (hp >= 100 ? 'muore' : '−' + N(hp) + '% di salute') + '</b><span>eroe (senza armatura)</span></div>' : '') +
+      '<div><b>' + N(add(killed)) + ' su ' + N(nd) + '</b><span>animali uccisi</span></div>' +
+      '<div><b>' + N(xp) + '</b><span>esperienza per l\'eroe' + (hero ? '' : ' (se c\'è)') + '</span></div>' +
+      (cost ? '<div><b class="warn">' + N(cost) + '</b><span>risorse perse in truppe</span></div>' : '') +
+      '</div>';
+    if (raid && b.win) html += '<p class="note">Con la razzia restano vivi ' + N(nd - add(killed)) + ' animali: per liberare l\'oasi serve un attacco normale.</p>';
+  } else html += '<p class="note">Scegli le truppe che mandi per vedere com\'è la battaglia.</p>';
+  const sug = fightUnits(t).map(i => { const n = minSafe(t, i, OZ.sm, an, raid), n1 = minSafe(t, i, OZ.sm, an, raid, 1); return n ? {i, n, c: n * sum(U(t, i).c), n1, c1: n1 * sum(U(t, i).c)} : null; }).filter(Boolean).sort((x, y) => x.c1 - y.c1);
+  html += '<h3 class="sub" style="margin-top:22px">Cosa mandare per perdere poco o niente</h3>' +
+    '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Truppa</th><th>Ne perdi al massimo 1</th><th>Costo</th><th>Non ne perdi nessuna</th><th>Costo</th></tr></thead><tbody>' +
+    sug.map((s, k) => '<tr' + (k === 0 ? ' class="hi"' : '') + '><td>' + esc(it(UN[t][s.i])) + '</td><td>' + N(s.n1) + '</td><td>' + N(s.c1) + '</td><td>' + N(s.n) + '</td><td>' + N(s.c) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="note">Per non perdere proprio nessuna truppa ne servono molte di più: spesso conviene accettare di perderne una.</p>';
+  if (OZ.h && OZ.hs > 0) {
+    const hb = battle([{a: OZ.hs, inf: OZ.hc === '0', n: 1}], an, raid);
+    html += '<p class="note">Con <b>l\'eroe da solo</b> (forza ' + N(OZ.hs) + '): ' + (hb.win ? 'vince e perde circa il ' + N(Math.min(99, hb.la * 100)) + '% di salute' + (raid ? '' : ', prendendo ' + N(add(an.map((n, i) => n * ANI_UP[i]))) + ' di esperienza') + '.' : '<span class="warn">perde e muore</span>.') + '</p>';
+  }
+  html += '<ul class="note" style="padding-left:18px;display:grid;gap:4px">' +
+    '<li>Calcolo con le formule di battaglia di kirilloid: le perdite reali possono variare di una truppa per gli arrotondamenti.</li>' +
+    '<li>Non conto bonus dell\'alleanza, artefatti e armatura dell\'eroe: con l\'armatura l\'eroe perde meno salute.</li>' +
+    '<li>Per l\'eroe usa la «Forza di combattimento» che vedi nella sua pagina, già con le armi.</li>' +
+    '<li>Gli animali tornano col tempo: controlla l\'oasi prima di attaccare.</li></ul>';
+  out.innerHTML = html;
+}
+const ANI_RE = [/ratt|\brats?\b/i, /ragn|spider/i, /serpent|snake/i, /pipistrell|\bbats?\b/i, /cinghial|boar/i, /\blup[oi]\b|wol(f|ves)/i, /\bors[oi]\b|\bbears?\b/i, /coccodrill|crocodile/i, /tigr|tiger/i, /elefant|elephant/i];
+function oRead() {
+  const L = $('oTx').value.replace(BIDX, '').split(/\r?\n/).map(s => s.trim()).filter(Boolean), found = new Array(10).fill(null);
+  L.forEach((l, j) => ANI_RE.forEach((re, i) => {
+    if (found[i] != null || !re.test(l)) return;
+    let m = l.match(/(\d[\d.]*)/); if (m) { found[i] = intOf(m[1]); return; }
+    for (const k of [j - 1, j + 1]) if (L[k] && /^\d[\d.]*$/.test(L[k])) { found[i] = intOf(L[k]); return; }
+  }));
+  if (found.some(x => x != null)) { found.forEach((n, i) => { $('oA' + i).value = n || 0; }); }
+  calcO();
+}
+$('oTx').addEventListener('input', oRead);
+$('oTr').addEventListener('change', () => { OZ.t = +$('oTr').value; oFillU(); calcO(); });
+['oU1', 'oU2', 'oN1', 'oN2', 'oSm', 'oH', 'oHs', 'oHc', 'oMd'].concat(UN[3].map((_, i) => 'oA' + i)).forEach(id => $(id).addEventListener('input', calcO));
+
+// ===== Magazzino pieno =====
+let DP = {v: [{name: 'Villaggio', cw: 0, cg: 0, r: [0, 0, 0, 0], p: [0, 0, 0, 0]}], t0: Date.now(), al: 0};
+try { const s = JSON.parse(localStorage.getItem('sp-travcalc-dep') || 'null'); if (s && Array.isArray(s.v) && s.v.length) DP = Object.assign(DP, s); } catch (e) {}
+const saveDP = () => { try { localStorage.setItem('sp-travcalc-dep', JSON.stringify(DP)); } catch (e) {} };
+$('dAl').value = DP.al;
+const DNUM = /^-?\d{1,3}(?:[.,'’]\d{3})+$|^-?\d+$/;
+// righe «nome  n1  n2 …» della pagina Riepilogo villaggi; toglie i mercanti «x/y» e le percentuali
+function parseVRows(txt, want) {
+  const out = [];
+  txt.replace(BIDX, '').replace(/[−–‒]/g, '-').replace(/\u00a0/g, ' ').split(/\r?\n/).forEach(raw => {
+    const l = raw.replace(/\d+\s*\/\s*\d+/g, ' ').replace(/-?\d+(?:[.,]\d+)?\s*%/g, ' ').replace(/\s+/g, ' ').trim(); if (!l) return;
+    const tok = l.split(' '); const nums = [];
+    while (tok.length > 1 && DNUM.test(tok[tok.length - 1])) nums.unshift(intOf(tok.pop()));
+    if (nums.length >= want && tok.length && !/^(totale|total|gesamt|somme|suma)$/i.test(tok.join(' '))) out.push({name: tok.join(' '), n: nums.slice(nums.length - want)});
+  });
+  return out;
+}
+function dRow(name) { let v = DP.v.find(x => x.name.trim() === name.trim()); if (!v) { if (DP.v.length === 1 && DP.v[0].name === 'Villaggio' && !DP.v[0].cw) { DP.v[0].name = name; v = DP.v[0]; } else { v = {name, cw: 0, cg: 0, r: [0, 0, 0, 0], p: [0, 0, 0, 0]}; DP.v.push(v); } } return v; }
+function dImport(kind) {
+  const txt = $({r: 'dTr', p: 'dTp', c: 'dTc'}[kind]).value; if (!txt.trim()) return;
+  let rows;
+  if (kind === 'p') rows = parseOv(txt).rows.map(r => ({name: r.name, n: r.p}));
+  else rows = parseVRows(txt, kind === 'c' ? 2 : 4);
+  if (!rows.length) { $('dMsg').innerHTML = '<span class="warn">Non riesco a leggere la scheda «' + {r: 'Risorse', p: 'Produzione', c: 'Capacità'}[kind] + '». Controlla di averla copiata tutta, oppure scrivi i numeri a mano.</span>'; return; }
+  const now = Date.now(); rows.forEach(r => { const v = dRow(r.name); if (kind === 'r') { v.r = r.n.slice(0, 4); v.t0 = now; } if (kind === 'p') v.p = r.n.slice(0, 4); if (kind === 'c') { v.cw = r.n[0]; v.cg = r.n[1]; } });
+  saveDP(); dTable();
+  $('dMsg').innerHTML = '<span class="ok">Letti ' + rows.length + (rows.length === 1 ? ' villaggio' : ' villaggi') + ' dalla scheda «' + {r: 'Risorse', p: 'Produzione', c: 'Capacità'}[kind] + '».</span> Controlla i numeri nella tabella.';
+  $({r: 'dTr', p: 'dTp', c: 'dTc'}[kind]).value = '';
+}
+function dTable() {
+  const inp2 = (i, k, v) => '<td><input type="number" data-i="' + i + '" data-k="' + k + '" value="' + v + '"></td>';
+  $('dRows').innerHTML = DP.v.map((v, i) => '<tr><td class="nm"><input type="text" data-i="' + i + '" data-k="name" value="' + esc(v.name) + '"></td>' + inp2(i, 'cw', v.cw) + inp2(i, 'cg', v.cg) +
+    v.r.map((x, k) => inp2(i, 'r' + k, Math.round(x))).join('') + v.p.map((x, k) => inp2(i, 'p' + k, x)).join('') +
+    '<td><button type="button" class="btn2" data-del="' + i + '" aria-label="Togli ' + esc(v.name) + '">✕</button></td></tr>').join('');
+  dRender();
+}
+// le risorse scritte valgono dal momento DP.t0: le porto avanti con la produzione
+function dState(v, now) {
+  const h = (now - (v.t0 || DP.t0)) / 3600000;
+  return [0, 1, 2, 3].map(k => {
+    const cap = k < 3 ? v.cw : v.cg, p = v.p[k], r0 = v.r[k];
+    const cur = cap > 0 ? clamp(r0 + p * h, 0, cap) : Math.max(0, r0 + p * h);
+    let ev = null, kind = '';
+    if (cap > 0 && p > 0) { kind = 'pieno'; ev = cur >= cap ? 0 : (cap - cur) / p * 3600; }
+    else if (p < 0) { kind = 'vuoto'; ev = cur <= 0 ? 0 : cur / -p * 3600; }
+    return {k, cap, cur, p, ev, kind};
+  });
+}
+let DFIRED = '', DTITLE = document.title;
+function beep() { try { const AC2 = window.AudioContext || window.webkitAudioContext, ac = new AC2(); [0, 0.35, 0.7].forEach(s => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0.25, ac.currentTime + s); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + s + 0.3); o.start(ac.currentTime + s); o.stop(ac.currentTime + s + 0.3); }); } catch (e) {} }
+const DRN = ['legno', 'argilla', 'ferro', 'grano'];
+function dRender() {
+  const now = Date.now(), all = [];
+  DP.v.forEach((v, i) => dState(v, now).forEach(s => { if (s.ev != null) all.push(Object.assign({v, i}, s)); }));
+  all.sort((a, b) => a.ev - b.ev);
+  const first = all[0], at = s => new Date(now + s * 1000).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) + (s > 86400 - (new Date().getHours() * 3600 + new Date().getMinutes() * 60) ? ' di ' + new Date(now + s * 1000).toLocaleDateString('it-IT', {weekday: 'short'}) : '');
+  const what = s => (s.kind === 'pieno' ? (s.k < 3 ? 'il magazzino' : 'il granaio') + ' (' + DRN[s.k] + ')' : 'il grano finisce');
+  let html;
+  if (!first) html = '<p class="note" style="margin:0">Scrivi capacità, risorse e produzione di almeno un villaggio.</p>';
+  else {
+    html = '<div class="cap">' + esc(first.v.name) + ': ' + what(first) + (first.ev > 0 ? ' alle ' + at(first.ev) : '') + '</div>' +
+      '<div class="big" style="margin-top:10px">' + (first.ev > 0 ? T(first.ev) : (first.kind === 'pieno' ? 'Pieno!' : 'Finito!')) + '</div><div class="cap">' + (first.ev > 0 ? 'al primo deposito che si riempie' : (first.kind === 'pieno' ? 'stai perdendo ' + DRN[first.k] : 'il grano è finito: le truppe iniziano a morire di fame')) + '</div>';
+    const al = +DP.al;
+    if (al && first.ev <= al * 60) {
+      html += '<div class="alarm">⚠ ' + esc(first.v.name) + ': ' + what(first) + (first.ev > 0 ? ' fra ' + T(first.ev) : ' adesso') + '. Spendi o sposta le risorse!</div>';
+      const key = first.i + '-' + first.k + '-' + (first.v.t0 || DP.t0);
+      if (DFIRED !== key) { DFIRED = key; beep(); try { if (window.Notification && Notification.permission === 'granted') new Notification('Calcolatore Travian', {body: first.v.name + ': ' + what(first) + (first.ev > 0 ? ' fra ' + T(first.ev) : ' adesso')}); } catch (e) {} }
+    }
+    if (al && first.ev > 0) document.title = '⏳ ' + T(first.ev) + ' · ' + first.v.name; else document.title = DTITLE;
+    html += '<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Villaggio</th><th>Risorsa</th><th>Adesso</th><th>Capienza</th><th></th><th>Prod./h</th><th>Si riempie fra</th></tr></thead><tbody>' +
+      DP.v.map((v, i) => dState(v, now).map(s => '<tr' + (first && first.i === i && first.k === s.k ? ' class="hi"' : '') + '><td>' + (s.k === 0 ? esc(v.name) : '') + '</td><td>' + RI(s.k) + DRN[s.k] + '</td><td>' + N(s.cur) + '</td><td>' + (s.cap ? N(s.cap) : '—') + '</td><td><div class="pb"><i' + (s.cap && s.cur >= s.cap ? ' class="full"' : '') + ' style="width:' + (s.cap ? Math.min(100, s.cur / s.cap * 100) : 0) + '%"></i></div></td><td>' + N(s.p) + '</td><td>' + (s.ev == null ? '—' : s.ev === 0 ? '<span class="warn">' + (s.kind === 'pieno' ? 'pieno' : 'finito') + '</span>' : (s.kind === 'vuoto' ? '<span class="warn">finisce fra ' + T(s.ev) + '</span>' : T(s.ev)) + ' <small class="cap" style="display:inline">(' + at(s.ev) + ')</small>') + '</td></tr>').join('')).join('') +
+      '</tbody></table></div>';
+  }
+  html += '<ul class="note" style="padding-left:18px;display:grid;gap:4px"><li>Le risorse scritte valgono da quando le hai inserite: l\'app le fa crescere con la produzione. Se nel frattempo spendi o ricevi risorse, aggiorna i numeri o premi «Riparti da adesso».</li>' +
+    '<li>Il grano va scritto già al netto del consumo, come lo mostra la scheda Produzione. Se è negativo l\'app ti dice quando finisce.</li>' +
+    '<li>L\'avviso suona solo con la pagina aperta. Con l\'avviso attivo il conto alla rovescia compare anche nel titolo della scheda del browser.</li></ul>';
+  $('dOut').innerHTML = html;
+}
+$('dRows').addEventListener('input', e => {
+  const el = e.target, i = +el.dataset.i, k = el.dataset.k, v = DP.v[i]; if (!v) return;
+  if (k === 'name') v.name = el.value; else if (k === 'cw' || k === 'cg') v[k] = Math.max(0, +el.value || 0);
+  else if (k[0] === 'r') { const now = Date.now(); v.r = dState(v, now).map(s => Math.round(s.cur)); v.r[+k[1]] = Math.max(0, +el.value || 0); v.t0 = now; v.r.forEach((x, j) => { const o = $('dRows').querySelector('[data-i="' + i + '"][data-k="r' + j + '"]'); if (o && o !== el) o.value = x; }); }
+  else if (k[0] === 'p') v.p[+k[1]] = +el.value || 0;
+  saveDP(); dRender();
+});
+$('dRows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; DP.v.splice(+b.dataset.del, 1); if (!DP.v.length) DP.v.push({name: 'Villaggio', cw: 0, cg: 0, r: [0, 0, 0, 0], p: [0, 0, 0, 0]}); saveDP(); dTable(); });
+$('dAdd').addEventListener('click', () => { DP.v.push({name: 'Villaggio ' + (DP.v.length + 1), cw: 0, cg: 0, r: [0, 0, 0, 0], p: [0, 0, 0, 0], t0: Date.now()}); saveDP(); dTable(); });
+$('dNow').addEventListener('click', () => { const now = Date.now(); DP.t0 = now; DP.v.forEach(v => { v.r = v.r.map(x => +x || 0); v.t0 = now; }); DFIRED = ''; saveDP(); dRender(); });
+$('dAl').addEventListener('change', () => { DP.al = +$('dAl').value; DFIRED = ''; saveDP(); if (DP.al) { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} } dRender(); });
+[['dTr', 'r'], ['dTp', 'p'], ['dTc', 'c']].forEach(([id, k]) => $(id).addEventListener('input', () => dImport(k)));
+dTable();
+setInterval(() => { if ($('deposito').classList.contains('on') || +DP.al) dRender(); }, 1000);
+
+function all() { calcA(); calcP(); calcT(); calcE(); calcV(); calcX(); calcG(); calcI(); calcQ(); calcF(); calcC(); kGo(); calcO(); }
+const VIEWS = ['consigli','sviluppo','addestramento','account','truppe','edifici','viaggio','esercito','inattivi','farm','oasi','deposito','catapulte','fabbro','cultura'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : VIEWS[0];
   VIEWS.forEach(x => $(x).classList.toggle('on', x === v));
