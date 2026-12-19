@@ -73,6 +73,11 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
 #home .tile:hover{border-color:var(--gold)}
 #home .tile svg{width:24px;height:24px}
 #hSrv .srv{background:var(--pan)}
+#home .hdon{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:24px;padding:16px;background:var(--pan);border:1px solid #4b3fa0;border-radius:18px}
+#home .hdon svg{width:34px;height:34px;flex:none}
+#home .hdonT{flex:1 1 200px}#home .hdonT b{display:block;font-size:16px}#home .hdonT span{display:block;font-size:13px;color:var(--dim);margin-top:2px}
+#home .hdonB{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;background:var(--gold);color:#1b1546;font-weight:800;text-decoration:none;white-space:nowrap}
+#home .hdonB:hover{background:#ffe08a}
 #iBar{gap:8px}
 #iBar button{min-height:48px;border-radius:14px;font-weight:800;font-size:14px;padding:0 12px}
 #iBar .go{flex:1;background:var(--gold);color:#1b1546;border:0}
@@ -196,6 +201,11 @@ tr.hi td{background:#2a2170}
 <section id="home">
   <div class="hsum"><a href="#inattivi" id="hS1"></a><a href="#farm" id="hS2"></a><a href="#deposito" id="hS3"></a></div>
   <div id="hGroups"></div>
+  <div class="hdon">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffc933" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>
+    <div class="hdonT"><b>Ti piace TravLuna?</b><span>È gratis e senza pubblicità. Se vuoi sostenerla, offrimi un caffè.</span></div>
+    <a class="hdonB" href="https://paypal.me/Totry89" target="_blank" rel="noopener">Offrimi un caffè</a>
+  </div>
   <h2 class="hgh">Il tuo server</h2>
   <div id="hSrv"></div>
 </section>
