@@ -5,7 +5,7 @@
    versioneDati: aumentala di 1 ogni volta che cambi le domande,
    così il telefono ricarica i file aggiornati. */
 SPC.catalogo({
-  versioneDati: 18,
+  versioneDati: 19,
   cartella: 'dati/',
 
   // 0) impostazioni generali (email per le segnalazioni, versione)

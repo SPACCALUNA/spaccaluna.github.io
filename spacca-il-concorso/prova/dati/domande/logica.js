@@ -1925,14 +1925,14 @@ SPC.domande('logica', [
     testo: "Oggi è mercoledì. Che giorno della settimana sarà tra 365 giorni?",
     opzioni: ["Mercoledì", "Lunedì", "Giovedì", "Venerdì"],
     esatta: 2,
-    spiegazione: "365 giorni sono 52 settimane complete e 1 giorni. Le settimane complete riportano allo stesso giorno, quindi conta solo 1: mercoledì + 1 = giovedì."
+    spiegazione: "365 giorni sono 52 settimane complete e 1 giorno (52 × 7 = 364). Le settimane complete riportano allo stesso giorno, quindi conta solo quel giorno in più: mercoledì + 1 = giovedì. Attenzione: la domanda conta i giorni, non dice «tra un anno», quindi febbraio di 28 o 29 giorni non cambia nulla. Sarebbe diverso con «tra un anno»: se in mezzo c'è un 29 febbraio, un anno dura 366 giorni e si arriverebbe a venerdì."
   },
   {
     id: "LOG-0272", argomento: "calendario", livello: 2,
     testo: "Oggi è giovedì. Che giorno della settimana sarà tra 50 giorni?",
     opzioni: ["Venerdì", "Domenica", "Giovedì", "Sabato"],
     esatta: 0,
-    spiegazione: "50 giorni sono 7 settimane complete e 1 giorni. Le settimane complete riportano allo stesso giorno, quindi conta solo 1: giovedì + 1 = venerdì."
+    spiegazione: "50 giorni sono 7 settimane complete e 1 giorno. Le settimane complete riportano allo stesso giorno, quindi conta solo 1: giovedì + 1 = venerdì."
   },
   {
     id: "LOG-0273", argomento: "calendario", livello: 2,
@@ -1946,7 +1946,7 @@ SPC.domande('logica', [
     testo: "Oggi è sabato. Che giorno della settimana era 22 giorni fa?",
     opzioni: ["Sabato", "Domenica", "Giovedì", "Venerdì"],
     esatta: 3,
-    spiegazione: "22 giorni sono 3 settimane e 1 giorni: basta tornare indietro di 1 giorni da sabato, e si arriva a venerdì."
+    spiegazione: "22 giorni sono 3 settimane e 1 giorno: basta tornare indietro di 1 giorno da sabato, e si arriva a venerdì."
   },
   {
     id: "LOG-0275", argomento: "orologi", livello: 2,
