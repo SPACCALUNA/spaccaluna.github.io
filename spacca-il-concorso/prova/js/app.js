@@ -5,6 +5,15 @@
 (function () {
   'use strict';
 
+  /* Android: se il sistema non comunica lo spazio dei tasti in basso (WebView vecchie),
+     lascio comunque almeno 48px, così Avanti non finisce sotto i tasti del telefono */
+  (function () {
+    var C = window.Capacitor;
+    if (!C || !(C.isNativePlatform && C.isNativePlatform()) || !C.getPlatform || C.getPlatform() !== 'android') return;
+    document.documentElement.style.setProperty('--sicuro-basso',
+      'max(48px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))');
+  })();
+
   var $app = document.getElementById('app');
   var $modale = document.getElementById('modale');
   var $box = $modale.querySelector('.modale-box');
