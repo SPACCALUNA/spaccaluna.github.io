@@ -73,11 +73,20 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
 #home .tile:hover{border-color:var(--gold)}
 #home .tile svg{width:24px;height:24px}
 #hSrv .srv{background:var(--pan)}
-#home .hdon{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:24px;padding:16px;background:var(--pan);border:1px solid #4b3fa0;border-radius:18px}
-#home .hdon svg{width:34px;height:34px;flex:none}
-#home .hdonT{flex:1 1 200px}#home .hdonT b{display:block;font-size:16px}#home .hdonT span{display:block;font-size:13px;color:var(--dim);margin-top:2px}
-#home .hdonB{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;background:var(--gold);color:#1b1546;font-weight:800;text-decoration:none;white-space:nowrap}
-#home .hdonB:hover{background:#ffe08a}
+.sost{background:#241334;border:1px solid #6b2f55;border-radius:20px;padding:14px;margin-bottom:16px}
+.sostH{display:flex;align-items:center;gap:12px}.sostH b{display:block;font-size:17px}.sostH span#sostN{display:block;font-size:13px;color:#d9c3d6}
+.sostI{width:44px;height:44px;flex:none;border-radius:14px;background:#3a1532;display:flex;align-items:center;justify-content:center;color:#ff5d7a}.sostI svg{width:24px;height:24px}
+.sostL{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.sostL:empty{display:none}
+.sostP{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 4px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font-weight:700;font-size:14px}
+.sostP i{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1b1546;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;font-style:normal}
+.sostP em{font-style:normal;color:#ff8aa2}
+.sostB{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-height:48px;border-radius:14px;background:var(--gold);color:#1b1546;font-weight:800;font-size:15px;text-decoration:none}
+.sostB svg{width:18px;height:18px;color:#c2184b}.sostB:hover{background:#ffe08a}
+.sostSide{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 4px 0;min-height:42px;border-radius:12px;background:#3a1532;border:1px solid #ff6b8b;color:#ffd6df;font-weight:700;font-size:14px;text-decoration:none}
+.sostSide svg{width:16px;height:16px;color:#ff5d7a}.sostSide:hover{background:#4a1b40}
+.sostPill{gap:6px;background:#3a1532;border-color:#ff6b8b;color:#ffd6df}.sostPill svg{width:15px;height:15px;color:#ff5d7a}
+@media (min-width:1000px){.sost{display:flex;align-items:center;gap:16px;padding:14px 16px}.sostL{flex:1;margin:0;padding-left:8px}.sostL:empty{display:flex}.sostB{margin:0;padding:0 18px;min-height:44px;font-size:14px;white-space:nowrap}}
+
 #iBar{gap:8px}
 #iBar button{min-height:48px;border-radius:14px;font-weight:800;font-size:14px;padding:0 12px}
 #iBar .go{flex:1;background:var(--gold);color:#1b1546;border:0}
@@ -121,6 +130,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
 </style>
 <aside id="side" aria-label="Menu">
   <a class="sbrand" href="#home"><span class="moonI" aria-hidden="true"></span>TravLuna</a>
+  <a class="sostSide" href="https://paypal.me/Totry89" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.9 1.3 5.3 3.1 1.4-1.8 3.1-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>Sostieni TravLuna</a>
   <nav id="snav" aria-label="Sezioni"></nav>
   <div id="sSrv"></div>
 </aside>
@@ -128,6 +138,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
   <a id="mBack" href="#home" aria-label="Torna alla home"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="#ecebff" stroke-width="2" fill="none"/></svg></a>
   <span class="moonI" id="mMoon" aria-hidden="true"></span>
   <div id="mTitle">TravLuna</div>
+  <a id="mSost" class="mchip sostPill" href="https://paypal.me/Totry89" target="_blank" rel="noopener" aria-label="Sostieni TravLuna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.9 1.3 5.3 3.1 1.4-1.8 3.1-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg><span>Sostieni</span></a>
   <a id="mSrv" class="mchip" href="#home" aria-label="Velocità del server">x3 · x2</a>
 </div>
 
@@ -199,13 +210,13 @@ tr.hi td{background:#2a2170}
 <main class="band" style="padding-top:18px"><div class="wrap">
 <h1 id="ptitle" class="ptitle"></h1>
 <section id="home">
+  <div class="sost" aria-label="Grazie ai sostenitori">
+    <div class="sostH"><span class="sostI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.9 1.3 5.3 3.1 1.4-1.8 3.1-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg></span><div><b>Grazie!</b><span id="sostN"></span></div></div>
+    <div class="sostL" id="sostL"></div>
+    <a class="sostB" href="https://paypal.me/Totry89" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.9 1.3 5.3 3.1 1.4-1.8 3.1-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>Diventa sostenitore</a>
+  </div>
   <div class="hsum"><a href="#inattivi" id="hS1"></a><a href="#farm" id="hS2"></a><a href="#deposito" id="hS3"></a></div>
   <div id="hGroups"></div>
-  <div class="hdon">
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffc933" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>
-    <div class="hdonT"><b>Ti piace TravLuna?</b><span>È gratis e senza pubblicità. Se vuoi sostenerla, offrimi un caffè.</span></div>
-    <a class="hdonB" href="https://paypal.me/Totry89" target="_blank" rel="noopener">Offrimi un caffè</a>
-  </div>
   <h2 class="hgh">Il tuo server</h2>
   <div id="hSrv"></div>
 </section>
@@ -2598,6 +2609,7 @@ function layoutRoute(v, first) {
   $('ptitle').textContent = v === 'home' ? 'Riepilogo' : SEZ[v] || '';
   $('mTitle').textContent = v === 'home' ? 'TravLuna' : SEZ[v] || 'TravLuna';
   $('mBack').style.display = v === 'home' ? 'none' : ''; $('mMoon').style.display = v === 'home' ? '' : 'none';
+  $('mSost').querySelector('span').style.display = v === 'home' ? '' : 'none'; $('mSrv').style.display = v === 'home' ? 'none' : '';
   document.querySelectorAll('#snav a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const g = v === 'home' ? 'home' : (GRP.find(x => x.items.includes(v)) || {}).id;
   document.querySelectorAll('#tabs [data-g]').forEach(b => b.setAttribute('aria-current', String(b.dataset.g === g)));
@@ -2611,6 +2623,20 @@ placeSrv(); srvChip();
 (DESK.addEventListener ? DESK.addEventListener('change', placeSrv) : DESK.addListener(placeSrv));
 setInterval(() => { if ($('home').classList.contains('on')) renderHome(); }, 5000);
 
+
+// --- sostenitori: lista nel file sostenitori.json accanto all'app (si aggiorna senza toccare l'app)
+let SOST = [{nome: 'STRACCINA', importo: '€1'}];
+function renderSost() {
+  const n = SOST.length, top = SOST.slice(0, 6);
+  $('sostN').textContent = n === 1 ? '1 giocatore sostiene TravLuna' : n + ' giocatori sostengono TravLuna';
+  $('sostL').innerHTML = top.map(s => '<span class="sostP"><i aria-hidden="true">' + esc(String(s.nome || '?').trim().charAt(0).toUpperCase()) + '</i>' + esc(s.nome) + (s.importo ? ' <em>' + esc(s.importo) + '</em>' : '') + '</span>').join('') + (n > top.length ? '<span class="sostP" style="padding:0 12px">+' + (n - top.length) + ' altri</span>' : '');
+}
+renderSost();
+(async () => {
+  for (const u of ['sostenitori.json', 'https://raw.githubusercontent.com/SPACCALUNA/spaccaluna.github.io/main/travluna/sostenitori.json']) {
+    try { const r = await fetch(u + '?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) continue; const j = await r.json(); if (Array.isArray(j.sostenitori)) { SOST = j.sostenitori.filter(s => s && s.nome); renderSost(); return; } } catch (e) {}
+  }
+})();
 function all() { calcA(); calcP(); calcT(); calcE(); calcV(); calcX(); calcG(); calcI(); calcQ(); calcF(); calcC(); kGo(); calcO(); }
 const VIEWS = ['home','consigli','sviluppo','addestramento','account','truppe','edifici','viaggio','esercito','inattivi','farm','oasi','deposito','catapulte','fabbro','cultura'];
 let RFIRST = true;
@@ -2621,6 +2647,7 @@ function route() {
   layoutRoute(v, RFIRST); RFIRST = false;
 }
 window.addEventListener('hashchange', route);
+window.addEventListener('load', () => setTimeout(() => window.scrollTo(0, 0), 0));
 route(); all();
 try { SpaccalunaLogo.play({ sub: 'Software' }); } catch (e) {}
 }
