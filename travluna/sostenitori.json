@@ -1,5 +1,6 @@
 {
   "sostenitori": [
-    {"nome": "STRACCINA", "importo": "€1"}
+    {"nome": "STRACCINA", "importo": "€1"},
+    {"nome": "Pizzeria MiFra", "importo": "€1"}
   ]
 }

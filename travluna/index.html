@@ -2788,7 +2788,7 @@ setInterval(() => { if ($('home').classList.contains('on')) renderHome(); }, 500
 
 
 // --- sostenitori: lista nel file sostenitori.json accanto all'app (si aggiorna senza toccare l'app)
-let SOST = [{nome: 'STRACCINA', importo: '€1'}];
+let SOST = [{nome: 'STRACCINA', importo: '€1'}, {nome: 'Pizzeria MiFra', importo: '€1'}];
 function renderSost() {
   const n = SOST.length, top = SOST.slice(0, 6);
   $('sostN').textContent = n === 1 ? '1 giocatore sostiene TravLuna' : n + ' giocatori sostengono TravLuna';
