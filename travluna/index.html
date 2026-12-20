@@ -77,6 +77,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
 #home .tile:hover{border-color:var(--gold)}
 #home .tile svg{width:24px;height:24px}
 #hSrv .srv{background:var(--pan)}
+.omx{display:grid;gap:6px;margin-top:6px}.omxR{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 4px;border-radius:12px;background:#120d36;border:1px solid var(--line)}.omxR button{flex:1;text-align:left;padding:8px 12px;border-radius:999px;font-size:14px;cursor:pointer;color:var(--dim)}.omxR button[aria-pressed=true]{background:var(--gold);color:#1b1546;border-color:var(--gold);font-weight:700}.omxR label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);white-space:nowrap}.omxR input{width:64px!important;min-height:38px;text-align:center}
 tr.dsum td{border-top:2px solid var(--line);background:#16113f}
 .fage{margin:6px 0 0;font-size:13px;color:var(--dim)}.fage.old{color:#ffd27a}.fage.old b{color:#ffb347}
 .hage{display:flex;gap:10px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#3a2a12;border:1px solid #b9822b;color:#ffe2a8;text-decoration:none;font-size:14px;line-height:1.4}.hage[hidden]{display:none}.hage b{color:#ffc65a}
@@ -618,8 +619,8 @@ td.nm.fz{text-align:left;min-width:170px;max-width:240px}td.nm.fz small.adv{colo
         <div><label for="oU2">Seconda truppa</label><select id="oU2"></select></div>
         <div><label for="oN2">Quante</label><input id="oN2" type="number" min="0" value="0"></div>
       </div>
-      <div><label for="oSm">Livello in fucina di queste truppe</label><input id="oSm" type="number" min="0" max="20" value="0"></div>
-      <div style="grid-column:1/-1"><span class="lbl">Truppe che hai, per le truppe miste (togli quelle che non hai)</span><div id="oMx" class="flt" style="margin-top:4px"></div></div>
+      <div style="grid-column:1/-1"><span class="lbl">Le tue truppe: tocca il nome per togliere quelle che non hai, e scrivi il livello in fucina di ognuna</span><div id="oMx" class="omx"></div></div>
+      <div><label for="oSm">Stesso livello in fucina per tutte</label><input id="oSm" type="number" min="0" max="20" value="0"></div>
       <label class="chk"><input id="oH" type="checkbox"> Mando anche l'eroe</label>
       <div class="two">
         <div><label for="oHs">Forza di combattimento dell'eroe</label><input id="oHs" type="number" min="0" value="0"></div>
@@ -2357,7 +2358,7 @@ $('fzOut').addEventListener('click', e => { if (e.target.closest('[data-all]')) 
 // attacco normale: chi vince perde (D/A)^K delle truppe; razzia: chi vince perde x/(1+x), chi perde 1/(1+x).
 // Esperienza dell'eroe = mantenimento in grano delle truppe nemiche uccise.
 const ANI_UP = [1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
-const OZ = {mxo: {}, an: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 6, u1: 3, n1: 0, u2: -1, n2: 0, sm: 0, h: false, hs: 0, hc: '1', md: 'n'};
+const OZ = {lv: {}, mxo: {}, an: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 6, u1: 3, n1: 0, u2: -1, n2: 0, sm: 0, h: false, hs: 0, hc: '1', md: 'n'};
 try { Object.assign(OZ, JSON.parse(localStorage.getItem('sp-travcalc-oasi') || '{}')); } catch (e) {}
 $('oAn').innerHTML = UN[3].map((n, i) => '<div><label for="oA' + i + '">' + esc(it(n)) + ' <span class="cap" style="display:inline">dif. ' + U(3, i).di + '/' + U(3, i).dc + '</span></label><input id="oA' + i + '" type="number" min="0" value="' + (OZ.an[i] || 0) + '"></div>').join('');
 const fightUnits = t => UN[t].map((n, i) => i).filter(i => i < 6 && U(t, i).a > 0);
@@ -2367,8 +2368,12 @@ function oFillU() {
   $('oU1').innerHTML = opt(list.map(i => [i, it(UN[t][i])]), OZ.u1);
   $('oU2').innerHTML = opt([[-1, 'Nessuna']].concat(list.map(i => [i, it(UN[t][i])])), list.includes(OZ.u2) ? OZ.u2 : -1);
   const off = (OZ.mxo || {})[t] || [];
-  $('oMx').innerHTML = list.map(i => '<button type="button" data-omx="' + i + '" aria-pressed="' + !off.includes(i) + '">' + esc(it(UN[t][i])) + '</button>').join('');
+  $('oMx').innerHTML = list.map(i => '<div class="omxR"><button type="button" data-omx="' + i + '" aria-pressed="' + !off.includes(i) + '">' + esc(it(UN[t][i])) + '</button><label>Fucina <input type="number" min="0" max="20" inputmode="numeric" data-olv="' + i + '" value="' + smOf(t, i) + '" aria-label="Livello in fucina di ' + esc(it(UN[t][i])) + '"></label></div>').join('');
 }
+// livello in fucina di ogni truppa (se manca vale il livello «per tutte»)
+function smOf(t, i) { const v = ((OZ.lv || {})[t] || {})[i]; return v == null ? (OZ.sm || 0) : v; }
+$('oMx').addEventListener('input', e => { const el = e.target.closest('[data-olv]'); if (!el) return; const t = +$('oTr').value; OZ.lv = OZ.lv || {}; (OZ.lv[t] = OZ.lv[t] || {})[+el.dataset.olv] = clamp(Math.round(+el.value || 0), 0, 20); calcO(); });
+$('oSm').addEventListener('input', () => { const t = +$('oTr').value, v = clamp(Math.round(val('oSm')), 0, 20); OZ.lv = OZ.lv || {}; OZ.lv[t] = {}; fightUnits(t).forEach(i => OZ.lv[t][i] = v); document.querySelectorAll('#oMx [data-olv]').forEach(x => x.value = v); });
 $('oMx').addEventListener('click', e => { const b = e.target.closest('[data-omx]'); if (!b) return; const t = +$('oTr').value, i = +b.dataset.omx; OZ.mxo = OZ.mxo || {}; const off = OZ.mxo[t] = (OZ.mxo[t] || []).filter(x => fightUnits(t).includes(x)); const k = off.indexOf(i); if (k >= 0) off.splice(k, 1); else off.push(i); b.setAttribute('aria-pressed', k >= 0); calcO(); });
 $('oTr').innerHTML = trOpts(PLAY, OZ.t); oFillU();
 ['oN1', 'oN2', 'oSm', 'oHs'].forEach(id => $(id).value = OZ[{oN1: 'n1', oN2: 'n2', oSm: 'sm', oHs: 'hs'}[id]] || 0);
@@ -2390,7 +2395,7 @@ function battle(side, an, raid) {
   return {A, D, K, la, ld, win: A > D, lone};
 }
 function minSafe(t, i, sm, an, raid, mx = 0) {
-  const u = U(t, i), a = upg(u, u.a, sm), lost = n => { const b = battle([{a, inf: u.inf, n}], an, raid); return b && b.win && an.every(k => Math.round(k * b.ld) >= k) ? Math.round(n * b.la) : Infinity; };
+  const u = U(t, i), a = upg(u, u.a, typeof sm === 'function' ? sm(i) : sm), lost = n => { const b = battle([{a, inf: u.inf, n}], an, raid); return b && b.win && an.every(k => Math.round(k * b.ld) >= k) ? Math.round(n * b.la) : Infinity; };
   let hi = 1; while (lost(hi) > mx && hi < 1e7) hi *= 2; if (hi >= 1e7) return null;
   let lo = Math.floor(hi / 2); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (lost(m) > mx) lo = m; else hi = m; }
   return hi;
@@ -2399,7 +2404,7 @@ function minSafe(t, i, sm, an, raid, mx = 0) {
 // --- truppe miste: le perdite si arrotondano per ogni tipo di truppa (kirilloid), quindi 1 truppa di più tipi
 // può non perdere niente dove tante truppe dello stesso tipo ne perderebbero qualcuna
 function mixSafe(t, sm, an, raid, off = []) {
-  const T = fightUnits(t).filter(i => !off.includes(i)).map(i => { const u = U(t, i); return {i, a: upg(u, u.a, sm), inf: u.inf, c: sum(u.c)}; });
+  const T = fightUnits(t).filter(i => !off.includes(i)).map(i => { const u = U(t, i); return {i, a: upg(u, u.a, typeof sm === 'function' ? sm(i) : sm), inf: u.inf, c: sum(u.c)}; });
   const Di = add(an.map((n, k) => n * U(3, k).di)), Dc = add(an.map((n, k) => n * U(3, k).dc)), nd = add(an);
   const n = new Array(T.length).fill(0);
   const ok = () => {
@@ -2440,7 +2445,7 @@ function calcO() {
   try { localStorage.setItem('sp-travcalc-oasi', JSON.stringify(OZ)); } catch (e) {}
   const an = OZ.an, nd = add(an), raid = OZ.md === 'r', t = OZ.t, out = $('oOut');
   const side = [];
-  [[OZ.u1, OZ.n1], [OZ.u2, OZ.n2]].forEach(([i, n]) => { if (i >= 0 && n > 0) { const u = U(t, i); side.push({i, a: upg(u, u.a, OZ.sm), inf: u.inf, n, u}); } });
+  [[OZ.u1, OZ.n1], [OZ.u2, OZ.n2]].forEach(([i, n]) => { if (i >= 0 && n > 0) { const u = U(t, i); side.push({i, a: upg(u, u.a, smOf(t, i)), inf: u.inf, n, u}); } });
   if (OZ.h && OZ.hs > 0) side.push({hero: true, a: OZ.hs, inf: OZ.hc === '0', n: 1});
   const b = battle(side, an, raid);
   let html = !nd ? '<div class="cap">Oasi vuota: nessun animale. Se ci sono animali, scrivili qui sopra o incolla la pagina dell\'oasi.</div>' : '<div class="cap">' + N(nd) + ' animali · difesa contro fanteria ' + N(add(an.map((n, i) => n * U(3, i).di))) + ', contro cavalleria ' + N(add(an.map((n, i) => n * U(3, i).dc))) + '</div>';
@@ -2459,12 +2464,12 @@ function calcO() {
       '</div>';
     if (raid && b.win && nd) html += nd - add(killed) ? '<p class="note warn">Restano vivi ' + N(nd - add(killed)) + ' animali: per liberare l\'oasi servono più truppe o un\'altra razzia.</p>' : '<p class="note ok">Uccidi tutti gli animali: l\'oasi resta libera.</p>';
   } else html += '<p class="note">Scegli le truppe che mandi per vedere com\'è la battaglia.</p>';
-  const sug = fightUnits(t).map(i => { const n = minSafe(t, i, OZ.sm, an, raid), n1 = minSafe(t, i, OZ.sm, an, raid, 1); return n ? {i, n, c: n * sum(U(t, i).c), n1, c1: n1 * sum(U(t, i).c)} : null; }).filter(Boolean).sort((x, y) => x.c1 - y.c1);
+  const sug = fightUnits(t).map(i => { const SM = k => smOf(t, k), n = minSafe(t, i, SM, an, raid), n1 = minSafe(t, i, SM, an, raid, 1); return n ? {i, n, c: n * sum(U(t, i).c), n1, c1: n1 * sum(U(t, i).c)} : null; }).filter(Boolean).sort((x, y) => x.c1 - y.c1);
   html += '<h3 class="sub" style="margin-top:22px">Cosa mandare per liberare l\'oasi perdendo poco o niente</h3>' +
     '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Truppa</th><th>Ne perdi al massimo 1</th><th>Costo</th><th>Non ne perdi nessuna</th><th>Costo</th></tr></thead><tbody>' +
     sug.map((s, k) => '<tr' + (k === 0 ? ' class="hi"' : '') + '><td>' + esc(it(UN[t][s.i])) + '</td><td>' + N(s.n1) + '</td><td>' + N(s.c1) + '</td><td>' + N(s.n) + '</td><td>' + N(s.c) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<p class="note">Per non perdere proprio nessuna truppa ne servono molte di più: spesso conviene accettare di perderne una.</p>';
-  const mx = mixSafe(t, OZ.sm, an, raid, (OZ.mxo || {})[t] || []), single = sug.filter(s => !((OZ.mxo || {})[t] || []).includes(s.i)).sort((x, y) => x.c - y.c)[0];
+  const mx = mixSafe(t, k => smOf(t, k), an, raid, (OZ.mxo || {})[t] || []), single = sug.filter(s => !((OZ.mxo || {})[t] || []).includes(s.i)).sort((x, y) => x.c - y.c)[0];
   if (mx) {
     const better = mx.mix.length > 1 && (!single || mx.c < single.c);
     html += '<h3 class="sub" style="margin-top:22px">Truppe miste: nessuna perdita</h3>' +
