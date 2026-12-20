@@ -31,4 +31,7 @@ SPC.impostazioni({
   /* dopo il 30 dicembre rimettere l'avviso GdF:
   avviso: { id: 'bando-gdf-1640b', testo: 'Uscito il bando GdF per 1.640 Allievi Finanzieri: domande entro il 2 gennaio, preselezione dal 21 gennaio. Allenati subito qui nell\'app!',
             concorso: 'gdf-allievi-finanzieri', scadenza: '2027-01-21' } */
+  /* avviso pronto per l'ASL Roma 3 (da usare quando escono le date delle prove, aggiornando il testo e la scadenza):
+  avviso: { id: 'asl-roma3-131', testo: 'Concorso ASL Roma 3 per 131 assistenti amministrativi: nuovo capitolo con le materie del bando, comprese contabilità sanitaria e acquisti. Allenati ora!',
+            concorso: 'asl-roma3-assistenti', scadenza: '' } */
 });

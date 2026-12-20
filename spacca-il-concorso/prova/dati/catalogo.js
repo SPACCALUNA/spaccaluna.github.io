@@ -5,7 +5,7 @@
    versioneDati: aumentala di 1 ogni volta che cambi le domande,
    così il telefono ricarica i file aggiornati. */
 SPC.catalogo({
-  versioneDati: 22,
+  versioneDati: 23,
   cartella: 'dati/',
 
   // 0) impostazioni generali (email per le segnalazioni, versione)
@@ -38,6 +38,7 @@ SPC.catalogo({
     'concorsi/esercito-aufp.js',
     'concorsi/comune-genova-istruttori.js',
     'concorsi/enti-locali-istruttori.js',
+    'concorsi/asl-roma3-assistenti.js',
     'concorsi/asl-assistenti.js',
     'concorsi/asl-oss.js',
     'concorsi/docenti-primaria.js',
@@ -67,6 +68,10 @@ SPC.catalogo({
     'domande/cultura-generale.js',
     'domande/enti-locali.js',
     'domande/legislazione-sanitaria.js',
+    'domande/sanita-lazio.js',
+    'domande/lavoro-ssn.js',
+    'domande/contabilita-sanitaria.js',
+    'domande/appalti-sanita.js',
     'domande/oss.js',
     'domande/pedagogia-didattica.js',
     'domande/docenti-ufficiali-2025.js',
