@@ -634,14 +634,15 @@ td.nm.fz{text-align:left;min-width:170px;max-width:240px}td.nm.fz small.adv{colo
 
 <section id="deposito">
   <div class="card ctl">
-    <p class="req" style="margin:0">Quando si riempiono magazzino e granaio? Incolla le pagine del <b>Riepilogo villaggi</b> del gioco (schede <b>Risorse</b>, <b>Produzione</b> e <b>Capacità</b>) oppure scrivi i numeri a mano nella tabella.</p>
+    <p class="req" style="margin:0">Quando si riempiono magazzino e granaio? Incolla le pagine del <b>Riepilogo villaggi</b> del gioco (schede <b>Risorse</b>, <b>Produzione</b>, <b>Capacità</b> e <b>Truppe → Proprie truppe</b>) oppure scrivi i numeri a mano nella tabella.</p>
     <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div><label for="dTr">Scheda «Risorse»</label><textarea id="dTr" class="ta" rows="2" placeholder="Incolla la scheda Risorse"></textarea></div>
       <div><label for="dTp">Scheda «Produzione»</label><textarea id="dTp" class="ta" rows="2" placeholder="Incolla la scheda Produzione"></textarea></div>
       <div><label for="dTc">Scheda «Capacità»</label><textarea id="dTc" class="ta" rows="2" placeholder="Incolla la scheda Capacità"></textarea></div>
+      <div><label for="dTt">Scheda «Truppe → Proprie truppe»</label><textarea id="dTt" class="ta" rows="2" placeholder="Incolla la scheda Proprie truppe"></textarea></div>
     </div>
     <div id="dMsg" class="note" style="margin:0"></div>
-    <div class="scroll"><table class="dv"><thead><tr><th>Villaggio</th><th>Magazzino</th><th>Granaio</th><th>Legno</th><th>Argilla</th><th>Ferro</th><th>Grano</th><th>Prod. legno/h</th><th>Prod. argilla/h</th><th>Prod. ferro/h</th><th>Prod. grano/h</th><th>Consumo grano/h<br><small style="font-weight:400">truppe + abitanti</small></th><th></th></tr></thead><tbody id="dRows"></tbody></table></div>
+    <div class="scroll"><table class="dv"><thead><tr><th>Villaggio</th><th>Magazzino</th><th>Granaio</th><th>Legno</th><th>Argilla</th><th>Ferro</th><th>Grano</th><th>Prod. legno/h</th><th>Prod. argilla/h</th><th>Prod. ferro/h</th><th>Prod. grano/h</th><th>Grano alle truppe/h</th><th>Abitanti<br><small style="font-weight:400">1 grano/h a testa</small></th><th></th></tr></thead><tbody id="dRows"></tbody></table></div>
     <div class="flt" style="margin-top:0"><button type="button" class="btn2" id="dAdd">+ Aggiungi villaggio</button><button type="button" class="btn2" id="dNow">Riparti da adesso</button></div>
     <div class="two">
       <div><label for="dAl">Avvisami prima che si riempia</label><select id="dAl"><option value="0">No</option><option value="5">5 minuti prima</option><option value="10">10 minuti prima</option><option value="15">15 minuti prima</option><option value="30">30 minuti prima</option></select></div>
@@ -2510,6 +2511,7 @@ try { const s = JSON.parse(localStorage.getItem('sp-travcalc-dep') || 'null'); i
 const saveDP = () => { try { localStorage.setItem('sp-travcalc-dep', JSON.stringify(DP)); } catch (e) {} };
 $('dAl').value = DP.al;
 // la riga del totale della pagina (in italiano «Somma») non è un villaggio
+if (DP.v.some(v => v.cons != null)) { DP.v.forEach(v => { if (v.cons != null) { if (v.ct == null) v.ct = v.cons; delete v.cons; } }); try { localStorage.setItem('sp-travcalc-dep', JSON.stringify(DP)); } catch (e) {} }
 const DTOT = /^(totale|total|gesamt|somma|somme|summe|suma|sum)$/i;
 if (DP.v.some(v => DTOT.test(String(v.name).trim()))) { DP.v = DP.v.filter(v => !DTOT.test(String(v.name).trim())); if (!DP.v.length) DP.v = [{name: 'Villaggio', cw: 0, cg: 0, r: [0, 0, 0, 0], p: [0, 0, 0, 0]}]; try { localStorage.setItem('sp-travcalc-dep', JSON.stringify(DP)); } catch (e) {} }
 const DNUM = /^-?\d{1,3}(?:[.,'’]\d{3})+$|^-?\d+$/;
@@ -2525,6 +2527,40 @@ function parseVRows(txt, want) {
   return out;
 }
 function dRow(name) { let v = DP.v.find(x => x.name.trim() === name.trim()); if (!v) { if (DP.v.length === 1 && DP.v[0].name === 'Villaggio' && !DP.v[0].cw) { DP.v[0].name = name; v = DP.v[0]; } else { v = {name, cw: 0, cg: 0, r: [0, 0, 0, 0], p: [0, 0, 0, 0]}; DP.v.push(v); } } return v; }
+// scheda «Truppe → Proprie truppe»: per ogni villaggio nome, intestazione, numeri e «N all'ora» di grano;
+// in fondo la lista dei villaggi con le coordinate, che uso per prendere gli abitanti dal map.sql
+function parseTroopTab(txt) {
+  const L = txt.replace(BIDX, '').replace(/[−–‒]/g, '-').replace(/\u00a0/g, ' ').split(/\r?\n/), out = [], xy = {};
+  L.forEach((raw, j) => {
+    const t = raw.trim(), m = t.match(/^(\d[\d.,']*)\s*(all'ora|all’ora|per hour|pro stunde|\/h)$/i);
+    if (m) {
+      let k = j - 1; while (k >= 0 && (!L[k].trim() || /^[\d\s.,-]+$/.test(L[k].trim()))) k--; // numeri delle truppe
+      if (k >= 0 && /\t/.test(L[k])) k--; // intestazione con i nomi delle truppe
+      while (k >= 0 && !L[k].trim()) k--;
+      if (k >= 0) out.push({name: L[k].trim(), up: intOf(m[1])});
+      return;
+    }
+    const c = t.replace(/\s/g, '').match(/^\((-?\d+)\|(-?\d+)\)$/);
+    if (c) { let k = j - 1; while (k >= 0 && !L[k].trim()) k--; if (k >= 0) xy[L[k].trim()] = [+c[1], +c[2]]; }
+  });
+  return {rows: out, xy};
+}
+function dImportTroops() {
+  const txt = $('dTt').value; if (!txt.trim()) return;
+  const {rows, xy} = parseTroopTab(txt);
+  if (!rows.length) { $('dMsg').innerHTML = '<span class="warn">Non riesco a leggere la scheda «Proprie truppe». Apri <b>Riepilogo del villaggio → Truppe → Proprie truppe</b>, seleziona tutta la pagina e incollala.</span>'; return; }
+  const now = Date.now(); let pops = 0;
+  rows.forEach(r => {
+    const v = dRow(r.name); v.r = dState(v, now).map(s => Math.round(s.cur)); v.t0 = now; v.ct = r.up;
+    const c = xy[r.name], m = c && typeof INOW !== 'undefined' && INOW ? INOW.find(x => x.x === c[0] && x.y === c[1]) : null;
+    if (m) { v.pop = m.pop; pops++; }
+  });
+  saveDP(); dTable();
+  $('dMsg').innerHTML = '<span class="ok">Letto il grano mangiato dalle truppe di ' + rows.length + (rows.length === 1 ? ' villaggio' : ' villaggi') + '.</span> ' +
+    (pops ? 'Abitanti presi dalla mappa di stanotte per ' + pops + (pops === 1 ? ' villaggio' : ' villaggi') + ': se nel frattempo sono cresciuti, correggili nella tabella.' : 'Scrivi gli abitanti di ogni villaggio nella tabella (non li trovo nella mappa).');
+  $('dTt').value = '';
+}
+$('dTt').addEventListener('input', dImportTroops);
 function dImport(kind) {
   const txt = $({r: 'dTr', p: 'dTp', c: 'dTc'}[kind]).value; if (!txt.trim()) return;
   let rows;
@@ -2539,7 +2575,7 @@ function dImport(kind) {
 function dTable() {
   const inp2 = (i, k, v) => '<td><input type="number" data-i="' + i + '" data-k="' + k + '" value="' + v + '"></td>';
   $('dRows').innerHTML = DP.v.map((v, i) => '<tr><td class="nm"><input type="text" data-i="' + i + '" data-k="name" value="' + esc(v.name) + '"></td>' + inp2(i, 'cw', v.cw) + inp2(i, 'cg', v.cg) +
-    v.r.map((x, k) => inp2(i, 'r' + k, Math.round(x))).join('') + v.p.map((x, k) => inp2(i, 'p' + k, x)).join('') + inp2(i, 'cons', v.cons || 0) +
+    v.r.map((x, k) => inp2(i, 'r' + k, Math.round(x))).join('') + v.p.map((x, k) => inp2(i, 'p' + k, x)).join('') + inp2(i, 'ct', v.ct || 0) + inp2(i, 'pop', v.pop || 0) +
     '<td><button type="button" class="btn2" data-del="' + i + '" aria-label="Togli ' + esc(v.name) + '">✕</button></td></tr>').join('');
   dRender();
 }
@@ -2547,7 +2583,7 @@ function dTable() {
 function dState(v, now) {
   const h = (now - (v.t0 || DP.t0)) / 3600000;
   return [0, 1, 2, 3].map(k => {
-    const cap = k < 3 ? v.cw : v.cg, p = v.p[k] - (k === 3 ? (+v.cons || 0) : 0), r0 = v.r[k];
+    const cap = k < 3 ? v.cw : v.cg, p = v.p[k] - (k === 3 ? (+v.ct || 0) + (+v.pop || 0) : 0), r0 = v.r[k];
     const cur = cap > 0 ? clamp(r0 + p * h, 0, cap) : Math.max(0, r0 + p * h);
     let ev = null, kind = '';
     if (cap > 0 && p > 0) { kind = 'pieno'; ev = cur >= cap ? 0 : (cap - cur) / p * 3600; }
@@ -2582,7 +2618,8 @@ function dRender() {
       '</tbody></table></div>';
   }
   html += '<ul class="note" style="padding-left:18px;display:grid;gap:4px"><li>Le risorse scritte valgono da quando le hai inserite: l\'app le fa crescere con la produzione. Se nel frattempo spendi o ricevi risorse, aggiorna i numeri o premi «Riparti da adesso».</li>' +
-    '<li>La scheda Produzione del gioco dà il grano <b>senza</b> togliere quello che mangiano truppe e abitanti: scrivilo nella colonna «Consumo grano/h» (lo vedi toccando il grano in alto nel gioco). L\'app lo toglie dalla produzione; se il risultato è negativo ti dice quando il grano finisce.</li>' +
+    '<li>La scheda Produzione del gioco dà il grano <b>senza</b> togliere quello che mangiano truppe e abitanti. Incolla la scheda «Proprie truppe» per il grano delle truppe; gli abitanti l\'app li prende dalla mappa (1 grano all\'ora a testa). Se il grano netto è negativo ti dice quando finisce.</li>' +
+    '<li>Le truppe in rinforzo in un altro villaggio le sfama quel villaggio: se ne hai, correggi il numero a mano.</li>' +
     '<li>L\'avviso suona solo con la pagina aperta. Con l\'avviso attivo il conto alla rovescia compare anche nel titolo della scheda del browser.</li></ul>';
   $('dOut').innerHTML = html;
 }
@@ -2590,9 +2627,9 @@ $('dRows').addEventListener('input', e => {
   const el = e.target, i = +el.dataset.i, k = el.dataset.k, v = DP.v[i]; if (!v) return;
   if (k === 'name') v.name = el.value; else if (k === 'cw' || k === 'cg') v[k] = Math.max(0, +el.value || 0);
   else if (k[0] === 'r') { const now = Date.now(); v.r = dState(v, now).map(s => Math.round(s.cur)); v.r[+k[1]] = Math.max(0, +el.value || 0); v.t0 = now; v.r.forEach((x, j) => { const o = $('dRows').querySelector('[data-i="' + i + '"][data-k="r' + j + '"]'); if (o && o !== el) o.value = x; }); }
-  else if (k[0] === 'p' || k === 'cons') { // riparto da adesso, così il cambio non vale all'indietro
+  else if (k[0] === 'p' || k === 'ct') { // riparto da adesso, così il cambio non vale all'indietro
     const now = Date.now(); v.r = dState(v, now).map(s => Math.round(s.cur)); v.t0 = now;
-    if (k === 'cons') v.cons = Math.max(0, +el.value || 0); else v.p[+k[1]] = +el.value || 0;
+    if (k === 'ct' || k === 'pop') v[k] = Math.max(0, +el.value || 0); else v.p[+k[1]] = +el.value || 0;
     v.r.forEach((x, j) => { const o = $('dRows').querySelector('[data-i="' + i + '"][data-k="r' + j + '"]'); if (o) o.value = x; });
   }
   saveDP(); dRender();
