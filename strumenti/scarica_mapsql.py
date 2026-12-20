@@ -88,6 +88,13 @@ def scrivi(percorso, dati):
 
 def aggiorna(server):
     sid, host = server['id'], server['host'].replace('https://', '').replace('http://', '').strip('/')
+    # un mondo nuovo si aggiunge prima che parta: fino all'apertura il map.sql è quello del giro vecchio
+    inizio = server.get('inizio')
+    if inizio:
+        partenza = datetime.datetime.fromisoformat(inizio.replace('Z', '+00:00'))
+        if datetime.datetime.now(datetime.timezone.utc) < partenza:
+            print(f'{sid}: il mondo parte il {inizio}, aspetto')
+            return
     url = os.environ.get('MAPSQL_URL_' + sid.upper()) or 'https://' + host + '/map.sql'
     cartella = os.path.join(DATI, sid)
     p_indice = os.path.join(cartella, 'indice.json')
@@ -114,6 +121,14 @@ def aggiorna(server):
     scrivi(os.path.join(cartella, 'giorni', oggi + '.json'), {'date': oggi, 'd': compatto})
 
     date = sorted(set(indice.get('dates', []) + [oggi]))
+    if inizio:  # i giorni del giro precedente non servono
+        primo = inizio[:10]
+        for vecchia in [d for d in date if d < primo]:
+            try:
+                os.remove(os.path.join(cartella, 'giorni', vecchia + '.json'))
+            except FileNotFoundError:
+                pass
+        date = [d for d in date if d >= primo]
     for vecchia in date[:-GIORNI_DA_TENERE]:
         try:
             os.remove(os.path.join(cartella, 'giorni', vecchia + '.json'))
