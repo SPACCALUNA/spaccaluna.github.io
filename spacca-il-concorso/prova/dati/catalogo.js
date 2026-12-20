@@ -5,7 +5,7 @@
    versioneDati: aumentala di 1 ogni volta che cambi le domande,
    così il telefono ricarica i file aggiornati. */
 SPC.catalogo({
-  versioneDati: 21,
+  versioneDati: 22,
   cartella: 'dati/',
 
   // 0) impostazioni generali (email per le segnalazioni, versione)
@@ -69,6 +69,7 @@ SPC.catalogo({
     'domande/legislazione-sanitaria.js',
     'domande/oss.js',
     'domande/pedagogia-didattica.js',
-    'domande/docenti-ufficiali-2025.js'
+    'domande/docenti-ufficiali-2025.js',
+    'domande/docenti-ufficiali-2024.js'
   ]
 });

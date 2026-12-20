@@ -25,7 +25,10 @@ SPC.impostazioni({
   emailSegnalazioni: 'spaccaluna.software@gmail.com',
   urlDati: 'https://spaccaluna.github.io/spacca-il-concorso/',
   linkStore: 'https://play.google.com/store/apps/details?id=it.spaccaluna.spaccailconcorso',
-  firebase: null,   // versione di prova sul web: niente classifiche online
+  firebase: { apiKey: 'AIzaSyCbGhpL1XNlDuLAZgH6YdzW--cJ-cjpgec', projectId: 'spacca-il-concorso' },
+  avviso: { id: 'docenti-2027-uff2', testo: 'Concorso docenti 2027, domande entro il 30 dicembre. Novità: 1.600 domande ufficiali delle prove 2024 e 2025, con la spiegazione di ogni risposta!',
+            concorso: 'docenti-primaria-ufficiali', scadenza: '2026-12-30' }
+  /* dopo il 30 dicembre rimettere l'avviso GdF:
   avviso: { id: 'bando-gdf-1640b', testo: 'Uscito il bando GdF per 1.640 Allievi Finanzieri: domande entro il 2 gennaio, preselezione dal 21 gennaio. Allenati subito qui nell\'app!',
-            concorso: 'gdf-allievi-finanzieri', scadenza: '2027-01-21' }
+            concorso: 'gdf-allievi-finanzieri', scadenza: '2027-01-21' } */
 });
