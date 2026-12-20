@@ -2516,7 +2516,7 @@ function dRender() {
       const key = first.i + '-' + first.k + '-' + (first.v.t0 || DP.t0);
       if (DFIRED !== key) { DFIRED = key; beep(); try { if (window.Notification && Notification.permission === 'granted') new Notification('TravLuna', {body: first.v.name + ': ' + what(first) + (first.ev > 0 ? ' fra ' + T(first.ev) : ' adesso')}); } catch (e) {} }
     }
-    if (al && first.ev > 0) document.title = '⏳ ' + T(first.ev) + ' · ' + first.v.name; else document.title = DTITLE;
+    if (al && first.ev > 0) document.title = 'TravLuna ⏳ ' + T(first.ev) + ' · ' + first.v.name; else document.title = DTITLE;
     html += '<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Villaggio</th><th>Risorsa</th><th>Adesso</th><th>Capienza</th><th></th><th>Prod./h</th><th>Si riempie fra</th></tr></thead><tbody>' +
       DP.v.map((v, i) => dState(v, now).map(s => '<tr' + (first && first.i === i && first.k === s.k ? ' class="hi"' : '') + '><td>' + (s.k === 0 ? esc(v.name) : '') + '</td><td>' + RI(s.k) + DRN[s.k] + '</td><td>' + N(s.cur) + '</td><td>' + (s.cap ? N(s.cap) : '—') + '</td><td><div class="pb"><i' + (s.cap && s.cur >= s.cap ? ' class="full"' : '') + ' style="width:' + (s.cap ? Math.min(100, s.cur / s.cap * 100) : 0) + '%"></i></div></td><td>' + N(s.p) + '</td><td>' + (s.ev == null ? '—' : s.ev === 0 ? '<span class="warn">' + (s.kind === 'pieno' ? 'pieno' : 'finito') + '</span>' : (s.kind === 'vuoto' ? '<span class="warn">finisce fra ' + T(s.ev) + '</span>' : T(s.ev)) + ' <small class="cap" style="display:inline">(' + at(s.ev) + ')</small>') + '</td></tr>').join('')).join('') +
       (DP.v.length > 1 ? (() => { const S4 = DP.v.map(v => dState(v, now)); return [0, 1, 2, 3].map(k => { const cur = add(S4.map(s => s[k].cur)), cap = add(S4.map(s => s[k].cap)), p = add(S4.map(s => s[k].p)); return '<tr class="dsum"><td>' + (k === 0 ? '<b>Totale</b>' : '') + '</td><td>' + RI(k) + DRN[k] + '</td><td><b>' + N(cur) + '</b></td><td>' + (cap ? N(cap) : '—') + '</td><td><div class="pb"><i style="width:' + (cap ? Math.min(100, cur / cap * 100) : 0) + '%"></i></div></td><td><b>' + N(p) + '</b></td><td>—</td></tr>'; }).join(''); })() : '') +
@@ -2679,7 +2679,7 @@ function layoutRoute(v, first) {
   document.body.classList.toggle('iact', v === 'inattivi');
   if (v === 'home') renderHome();
   window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60);
-  document.title = (v === 'home' ? '' : (SEZ[v] || '') + ' · ') + 'TravLuna — SPACCALUNA Software';
+  document.title = v === 'home' ? 'TravLuna — SPACCALUNA Software' : 'TravLuna · ' + (SEZ[v] || '');
   if (typeof DTITLE !== 'undefined') DTITLE = document.title;
 }
 placeSrv(); srvChip();
