@@ -619,6 +619,7 @@ td.nm.fz{text-align:left;min-width:170px;max-width:240px}td.nm.fz small.adv{colo
         <div><label for="oN2">Quante</label><input id="oN2" type="number" min="0" value="0"></div>
       </div>
       <div><label for="oSm">Livello in fucina di queste truppe</label><input id="oSm" type="number" min="0" max="20" value="0"></div>
+      <div style="grid-column:1/-1"><span class="lbl">Truppe che hai, per le truppe miste (togli quelle che non hai)</span><div id="oMx" class="flt" style="margin-top:4px"></div></div>
       <label class="chk"><input id="oH" type="checkbox"> Mando anche l'eroe</label>
       <div class="two">
         <div><label for="oHs">Forza di combattimento dell'eroe</label><input id="oHs" type="number" min="0" value="0"></div>
@@ -2356,7 +2357,7 @@ $('fzOut').addEventListener('click', e => { if (e.target.closest('[data-all]')) 
 // attacco normale: chi vince perde (D/A)^K delle truppe; razzia: chi vince perde x/(1+x), chi perde 1/(1+x).
 // Esperienza dell'eroe = mantenimento in grano delle truppe nemiche uccise.
 const ANI_UP = [1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
-const OZ = {an: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 6, u1: 3, n1: 0, u2: -1, n2: 0, sm: 0, h: false, hs: 0, hc: '1', md: 'n'};
+const OZ = {mxo: {}, an: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 6, u1: 3, n1: 0, u2: -1, n2: 0, sm: 0, h: false, hs: 0, hc: '1', md: 'n'};
 try { Object.assign(OZ, JSON.parse(localStorage.getItem('sp-travcalc-oasi') || '{}')); } catch (e) {}
 $('oAn').innerHTML = UN[3].map((n, i) => '<div><label for="oA' + i + '">' + esc(it(n)) + ' <span class="cap" style="display:inline">dif. ' + U(3, i).di + '/' + U(3, i).dc + '</span></label><input id="oA' + i + '" type="number" min="0" value="' + (OZ.an[i] || 0) + '"></div>').join('');
 const fightUnits = t => UN[t].map((n, i) => i).filter(i => i < 6 && U(t, i).a > 0);
@@ -2365,7 +2366,10 @@ function oFillU() {
   if (!list.includes(OZ.u1)) OZ.u1 = list.reduce((b, i) => U(t, i).a > U(t, b).a ? i : b, list[0]);
   $('oU1').innerHTML = opt(list.map(i => [i, it(UN[t][i])]), OZ.u1);
   $('oU2').innerHTML = opt([[-1, 'Nessuna']].concat(list.map(i => [i, it(UN[t][i])])), list.includes(OZ.u2) ? OZ.u2 : -1);
+  const off = (OZ.mxo || {})[t] || [];
+  $('oMx').innerHTML = list.map(i => '<button type="button" data-omx="' + i + '" aria-pressed="' + !off.includes(i) + '">' + esc(it(UN[t][i])) + '</button>').join('');
 }
+$('oMx').addEventListener('click', e => { const b = e.target.closest('[data-omx]'); if (!b) return; const t = +$('oTr').value, i = +b.dataset.omx; OZ.mxo = OZ.mxo || {}; const off = OZ.mxo[t] = (OZ.mxo[t] || []).filter(x => fightUnits(t).includes(x)); const k = off.indexOf(i); if (k >= 0) off.splice(k, 1); else off.push(i); b.setAttribute('aria-pressed', k >= 0); calcO(); });
 $('oTr').innerHTML = trOpts(PLAY, OZ.t); oFillU();
 ['oN1', 'oN2', 'oSm', 'oHs'].forEach(id => $(id).value = OZ[{oN1: 'n1', oN2: 'n2', oSm: 'sm', oHs: 'hs'}[id]] || 0);
 $('oH').checked = !!OZ.h; $('oHc').value = OZ.hc; $('oMd').value = OZ.md;
@@ -2390,6 +2394,43 @@ function minSafe(t, i, sm, an, raid, mx = 0) {
   let hi = 1; while (lost(hi) > mx && hi < 1e7) hi *= 2; if (hi >= 1e7) return null;
   let lo = Math.floor(hi / 2); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (lost(m) > mx) lo = m; else hi = m; }
   return hi;
+}
+
+// --- truppe miste: le perdite si arrotondano per ogni tipo di truppa (kirilloid), quindi 1 truppa di più tipi
+// può non perdere niente dove tante truppe dello stesso tipo ne perderebbero qualcuna
+function mixSafe(t, sm, an, raid, off = []) {
+  const T = fightUnits(t).filter(i => !off.includes(i)).map(i => { const u = U(t, i); return {i, a: upg(u, u.a, sm), inf: u.inf, c: sum(u.c)}; });
+  const Di = add(an.map((n, k) => n * U(3, k).di)), Dc = add(an.map((n, k) => n * U(3, k).dc)), nd = add(an);
+  const n = new Array(T.length).fill(0);
+  const ok = () => {
+    let ai = 0, ac = 0, na = 0, mx = 0;
+    for (let k = 0; k < T.length; k++) if (n[k]) { const v = T[k].a * n[k]; if (T[k].inf) ai += v; else ac += v; na += n[k]; if (n[k] > mx) mx = n[k]; }
+    const A = ai + ac; if (!A) return false;
+    if (na === 1) { const k = n.findIndex(x => x); if (T[k].a < LONE_MIN) return false; }
+    const D = (Di * ai + Dc * ac) / A; if (!(A > D)) return false; if (!D) return true;
+    const K = kOf(na + nd), x = Math.pow(D / A, K), la = raid ? x / (1 + x) : x;
+    return mx * la < 0.5;
+  };
+  const cost = () => { let s = 0; for (let k = 0; k < T.length; k++) s += n[k] * T[k].c; return s; };
+  let best = null, bc = Infinity; const M = T.length > 5 ? 8 : 10;
+  const dfs = (k, c) => {
+    if (c >= bc) return;
+    if (k === T.length) { if (ok()) { bc = c; best = n.slice(); } return; }
+    for (let v = 0; v <= M; v++) { n[k] = v; if (c + v * T[k].c >= bc) break; dfs(k + 1, c + v * T[k].c); }
+    n[k] = 0;
+  };
+  dfs(0, 0);
+  if (!T.length) return null;
+  if (!best) { // servono tante truppe: stesso numero per ogni tipo scelto, poi tolgo il superfluo
+    for (let m = M + 1; m <= 5000 && !best; m = Math.ceil(m * 1.15)) for (let s = 1; s < (1 << T.length); s++) {
+      for (let k = 0; k < T.length; k++) n[k] = (s >> k) & 1 ? m : 0;
+      if (ok()) { const c = cost(); if (c < bc) { bc = c; best = n.slice(); } }
+    }
+    if (best) { for (let k = 0; k < T.length; k++) n[k] = best[k]; let again = true;
+      while (again) { again = false; for (let k = 0; k < T.length; k++) if (n[k]) { n[k]--; if (ok()) again = true; else n[k]++; } }
+      best = n.slice(); bc = cost(); }
+  }
+  return best ? {mix: T.map((u, k) => ({i: u.i, n: best[k]})).filter(x => x.n), c: bc} : null;
 }
 function calcO() {
   OZ.an = UN[3].map((_, i) => Math.max(0, Math.round(val('oA' + i)))); OZ.t = +$('oTr').value; OZ.u1 = +$('oU1').value; OZ.u2 = +$('oU2').value;
@@ -2422,6 +2463,14 @@ function calcO() {
     '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Truppa</th><th>Ne perdi al massimo 1</th><th>Costo</th><th>Non ne perdi nessuna</th><th>Costo</th></tr></thead><tbody>' +
     sug.map((s, k) => '<tr' + (k === 0 ? ' class="hi"' : '') + '><td>' + esc(it(UN[t][s.i])) + '</td><td>' + N(s.n1) + '</td><td>' + N(s.c1) + '</td><td>' + N(s.n) + '</td><td>' + N(s.c) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<p class="note">Per non perdere proprio nessuna truppa ne servono molte di più: spesso conviene accettare di perderne una.</p>';
+  const mx = mixSafe(t, OZ.sm, an, raid, (OZ.mxo || {})[t] || []), single = sug.filter(s => !((OZ.mxo || {})[t] || []).includes(s.i)).sort((x, y) => x.c - y.c)[0];
+  if (mx) {
+    const better = mx.mix.length > 1 && (!single || mx.c < single.c);
+    html += '<h3 class="sub" style="margin-top:22px">Truppe miste: nessuna perdita</h3>' +
+      '<div class="kc" style="margin-top:12px"><b>' + mx.mix.map(x => N(x.n) + ' ' + esc(it(UN[t][x.i]))).join(' + ') + '</b><br>' +
+      '<span class="cap">' + (raid ? 'Razzia' : 'Attacco normale') + ' senza perdere nessuna truppa · costo ' + N(mx.c) + (single ? (better ? ' invece di ' + N(single.c) + ' con ' + N(single.n) + ' ' + esc(it(UN[t][single.i])) : '') : '') + '</span></div>' +
+      '<p class="note">Funziona perché il gioco arrotonda le perdite <b>per ogni tipo di truppa</b>: se per un tipo il calcolo dà meno di mezza truppa, quel tipo non perde niente. Con 1 o pochi soldati per tipo le perdite si arrotondano a zero, mentre con tanti soldati dello stesso tipo arriva a 1. ' + (better ? '' : 'Qui mescolare non fa risparmiare: va bene anche la truppa singola della tabella.') + '</p>';
+  }
   if (OZ.h && OZ.hs > 0) {
     const hb = battle([{a: OZ.hs, inf: OZ.hc === '0', n: 1}], an, raid);
     html += '<p class="note">Con <b>l\'eroe da solo</b> (forza ' + N(OZ.hs) + '): ' + (hb.win ? 'vince e perde circa il ' + N(Math.min(99, hb.la * 100)) + '% di salute' + (raid ? '' : ', prendendo ' + N(add(an.map((n, i) => n * ANI_UP[i]))) + ' di esperienza') + '.' : '<span class="warn">perde e muore</span>.') + '</p>';
