@@ -73,6 +73,11 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
 #home .tile:hover{border-color:var(--gold)}
 #home .tile svg{width:24px;height:24px}
 #hSrv .srv{background:var(--pan)}
+.fage{margin:6px 0 0;font-size:13px;color:var(--dim)}.fage.old{color:#ffd27a}.fage.old b{color:#ffb347}
+.hage{display:flex;gap:10px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#3a2a12;border:1px solid #b9822b;color:#ffe2a8;text-decoration:none;font-size:14px;line-height:1.4}.hage[hidden]{display:none}.hage b{color:#ffc65a}
+.hdata{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}.hdata p{margin:0 0 12px;font-size:14px;color:var(--dim);line-height:1.5}
+#hClr{min-height:44px;padding:0 16px;border-radius:12px;background:transparent;border:1px solid #ff6b6b;color:#ffb3b3;font-weight:700;font-size:14px;cursor:pointer}#hClr:hover{background:#3a1520}
+
 .sost{background:#241334;border:1px solid #6b2f55;border-radius:20px;padding:14px;margin-bottom:16px}
 .sostH{display:flex;align-items:center;gap:12px}.sostH b{display:block;font-size:17px}.sostH span#sostN{display:block;font-size:13px;color:#d9c3d6}
 .sostI{width:44px;height:44px;flex:none;border-radius:14px;background:#3a1532;display:flex;align-items:center;justify-content:center;color:#ff5d7a}.sostI svg{width:24px;height:24px}
@@ -216,9 +221,16 @@ tr.hi td{background:#2a2170}
     <a class="sostB" href="https://paypal.me/Totry89" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.9 1.3 5.3 3.1 1.4-1.8 3.1-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>Diventa sostenitore</a>
   </div>
   <div class="hsum"><a href="#inattivi" id="hS1"></a><a href="#farm" id="hS2"></a><a href="#deposito" id="hS3"></a></div>
+  <a href="#farm" class="hage" id="hAge" hidden></a>
   <div id="hGroups"></div>
   <h2 class="hgh">Il tuo server</h2>
   <div id="hSrv"></div>
+  <h2 class="hgh">I tuoi dati</h2>
+  <div class="hdata">
+    <p>Liste farm, magazzino, villaggi e impostazioni restano salvati solo in questo browser, su questo dispositivo. Non li vede nessun altro e non vengono inviati da nessuna parte.</p>
+    <button type="button" id="hClr">Cancella tutti i miei dati</button>
+    <p class="note" id="hClrN" style="margin:8px 0 0"></p>
+  </div>
 </section>
 
 
@@ -1975,7 +1987,7 @@ function parseMapSql(txt) {
 const IDB = (() => { let dbp = null;
   const open = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open('sp-travcalc', 1); r.onupgradeneeded = () => r.result.createObjectStore('snap', {keyPath: 'k'}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
   const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('snap', mode), req = fn(t.objectStore('snap')); t.oncomplete = () => res(req && 'result' in req ? req.result : undefined); t.onerror = () => rej(t.error); }));
-  return {put: v => tx('readwrite', st => st.put(v)), all: () => tx('readonly', st => st.getAll()), get: k => tx('readonly', st => st.get(k)), del: k => tx('readwrite', st => st.delete(k))};
+  return {put: v => tx('readwrite', st => st.put(v)), all: () => tx('readonly', st => st.getAll()), get: k => tx('readonly', st => st.get(k)), del: k => tx('readwrite', st => st.delete(k)), clear: () => tx('readwrite', st => st.clear())};
 })();
 const I = {min: 2, fl: true, ps: 25, as: null, srv: '', x: 0, y: 0, inc: 0, vmin: 50, pmin: '', pmax: '', dmin: '', dmax: '', cap: 'all', ex: '', nat: false, noal: false, t: 6, u: 4, ts: 0, bo: 0, cmp: 'file', dd: 2};
 try { Object.assign(I, JSON.parse(localStorage.getItem('sp-travcalc-inat') || '{}')); } catch (e) {}
@@ -2591,6 +2603,7 @@ const srvChip = () => { $('mSrv').textContent = 'x' + S.spd + ' · truppe x' + S
 // riepilogo della home: inattivi trovati, razziato oggi, primo deposito che si riempie
 let HFARM = {k: null, v: null};
 function renderHome() {
+  if (typeof fAgeRender === 'function') fAgeRender();
   const n = (typeof INOW !== 'undefined' && INOW) ? IRES.length : null;
   $('hS1').innerHTML = '<b>' + (n == null ? '—' : N(n)) + '</b><span>' + (n == null ? 'inattivi: dati in arrivo' : 'inattivi da razziare') + '</span>';
   let txt = ''; try { txt = localStorage.getItem('sp-travcalc-fatx') || ''; } catch (e) {}
@@ -2600,6 +2613,46 @@ function renderHome() {
   DP.v.forEach(v => dState(v, now).forEach(s => { if (s.ev != null && (!first || s.ev < first.ev)) first = s; }));
   $('hS3').innerHTML = first ? '<b class="' + (first.ev < 3600 ? 'warnN' : '') + '">' + (first.ev > 0 ? T(first.ev).replace(/:\d\d$/, '') : (first.kind === 'pieno' ? 'pieno' : 'finito')) + '</b><span>' + (first.kind === 'pieno' ? 'al primo deposito pieno' : 'al grano finito') + '</span>' : '<b>—</b><span>magazzino: scrivi i tuoi numeri</span>';
 }
+
+// --- età delle liste farm incollate: avviso quando hanno più di un giorno
+const FAGE_K = {iFlT: 'sp-travcalc-farm-t', aTx: 'sp-travcalc-fatx-t'};
+const lsG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsS = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+function fAgeT(id) {
+  if (id === 'aTx' && !(lsG('sp-travcalc-fatx') || '').trim()) return +lsG(FAGE_K.iFlT) || null;
+  return +lsG(FAGE_K[id]) || null;
+}
+function fAgeInfo(id) {
+  if (!$(id).value.trim()) return null;
+  const t = fAgeT(id);
+  if (!t) return {old: true, txt: 'Non so quando hai incollato questa lista: se è vecchia, incollala di nuovo.'};
+  const now = new Date(), d = new Date(t), h = (now - d) / 3600000, hm = d.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+  const day0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), dd = Math.round((day0(now) - day0(d)) / 86400000);
+  const when = h < 1 / 60 ? 'proprio adesso' : h < 1 ? (Math.max(1, Math.round(h * 60)) === 1 ? '1 minuto fa' : Math.max(1, Math.round(h * 60)) + ' minuti fa') : dd === 0 ? 'oggi alle ' + hm : dd === 1 ? 'ieri alle ' + hm : dd + ' giorni fa (' + d.toLocaleDateString('it-IT') + ')';
+  const old = h >= 24, gg = Math.floor(h / 24);
+  return {old, gg, when, txt: old ? 'Lista incollata <b>' + when + '</b>: nel frattempo può essere cambiata. Incollala di nuovo per avere risultati giusti.' : 'Lista incollata ' + when + '.'};
+}
+function fAgeRender() {
+  ['iFlT', 'aTx'].forEach(id => {
+    let p = $(id + 'Age');
+    if (!p) { $(id).parentElement.insertAdjacentHTML('beforeend', '<p class="fage" id="' + id + 'Age"></p>'); p = $(id + 'Age'); }
+    const a = fAgeInfo(id); p.className = 'fage' + (a && a.old ? ' old' : ''); p.innerHTML = a ? (a.old ? '⚠️ ' : '') + a.txt : '';
+  });
+  const old = ['iFlT', 'aTx'].map(id => fAgeInfo(id)).filter(a => a && a.old).sort((a, b) => (b.gg || 0) - (a.gg || 0))[0];
+  const b = $('hAge');
+  if (b) { b.hidden = !old; if (old) b.innerHTML = '<span aria-hidden="true">⚠️</span><span>' + (old.gg ? '<b>Liste farm incollate ' + (old.gg === 1 ? 'ieri' : old.gg + ' giorni fa') + '</b>: aggiornale' : '<b>Liste farm forse vecchie</b>: incollale di nuovo') + ', così inattivi e analisi farm restano giusti.</span>'; }
+}
+['iFlT', 'aTx'].forEach(id => $(id).addEventListener('input', () => { lsS(FAGE_K[id], $(id).value.trim() ? String(Date.now()) : null); fAgeRender(); }));
+fAgeRender(); setInterval(fAgeRender, 60000);
+// --- «Cancella tutti i miei dati»: solo i dati di TravLuna (gli altri siti SPACCALUNA sullo stesso indirizzo restano)
+$('hClr').addEventListener('click', async () => {
+  if (!confirm('Cancello tutti i dati di TravLuna salvati su questo dispositivo: liste farm, magazzino, villaggi, oasi, map.sql caricati e impostazioni.\n\nNon si possono recuperare. Continuo?')) return;
+  try { Object.keys(localStorage).filter(k => k.indexOf('sp-travcalc') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { await IDB.clear(); } catch (e) {}
+  try { sessionStorage.setItem('sp-travluna-clr', '1'); } catch (e) {}
+  location.replace(location.pathname + location.search + '#home'); location.reload();
+});
+try { if (sessionStorage.getItem('sp-travluna-clr')) { sessionStorage.removeItem('sp-travluna-clr'); $('hClrN').innerHTML = '<span class="ok">Fatto: tutti i tuoi dati di TravLuna sono stati cancellati da questo dispositivo.</span>'; } } catch (e) {}
 // barra d'azione della ricerca inattivi sul telefono
 $('iBarF').addEventListener('click', () => { const c = document.querySelector('#inattivi .card.ctl'); if (c) c.scrollIntoView({block: 'start'}); });
 $('iBarC').addEventListener('click', () => { $('iGo').click(); });
