@@ -625,7 +625,7 @@ td.nm.fz{text-align:left;min-width:170px;max-width:240px}td.nm.fz small.adv{colo
         <div><label for="oHs">Forza di combattimento dell'eroe</label><input id="oHs" type="number" min="0" value="0"></div>
         <div><label for="oHc">L'eroe è</label><select id="oHc"><option value="1">A cavallo</option><option value="0">A piedi</option></select></div>
       </div>
-      <div><label for="oMd">Tipo di attacco</label><select id="oMd"><option value="n">Attacco normale (uccidi tutti gli animali)</option><option value="r">Razzia</option></select></div>
+      <div style="grid-column:1/-1"><p class="note" style="margin:0">Le oasi libere si possono solo <b>razziare</b>: l'app calcola sempre una razzia.</p><select id="oMd" hidden><option value="r">Razzia</option></select></div>
     </div>
     <div class="card res" id="oOut"></div>
   </div>
@@ -2372,7 +2372,7 @@ function oFillU() {
 $('oMx').addEventListener('click', e => { const b = e.target.closest('[data-omx]'); if (!b) return; const t = +$('oTr').value, i = +b.dataset.omx; OZ.mxo = OZ.mxo || {}; const off = OZ.mxo[t] = (OZ.mxo[t] || []).filter(x => fightUnits(t).includes(x)); const k = off.indexOf(i); if (k >= 0) off.splice(k, 1); else off.push(i); b.setAttribute('aria-pressed', k >= 0); calcO(); });
 $('oTr').innerHTML = trOpts(PLAY, OZ.t); oFillU();
 ['oN1', 'oN2', 'oSm', 'oHs'].forEach(id => $(id).value = OZ[{oN1: 'n1', oN2: 'n2', oSm: 'sm', oHs: 'hs'}[id]] || 0);
-$('oH').checked = !!OZ.h; $('oHc').value = OZ.hc; $('oMd').value = OZ.md;
+$('oH').checked = !!OZ.h; $('oHc').value = OZ.hc; OZ.md = 'r'; $('oMd').value = 'r';
 const kOf = n => clamp(2 * (1.8592 - Math.pow(Math.max(1, n), 0.015)), 1.2578, 1.5);
 // side: [{a, inf, n, hero}] contro animali an[]; restituisce le frazioni di perdita
 const LONE_MIN = 83;
@@ -2390,7 +2390,7 @@ function battle(side, an, raid) {
   return {A, D, K, la, ld, win: A > D, lone};
 }
 function minSafe(t, i, sm, an, raid, mx = 0) {
-  const u = U(t, i), a = upg(u, u.a, sm), lost = n => { const b = battle([{a, inf: u.inf, n}], an, raid); return b && b.win ? Math.round(n * b.la) : Infinity; };
+  const u = U(t, i), a = upg(u, u.a, sm), lost = n => { const b = battle([{a, inf: u.inf, n}], an, raid); return b && b.win && an.every(k => Math.round(k * b.ld) >= k) ? Math.round(n * b.la) : Infinity; };
   let hi = 1; while (lost(hi) > mx && hi < 1e7) hi *= 2; if (hi >= 1e7) return null;
   let lo = Math.floor(hi / 2); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (lost(m) > mx) lo = m; else hi = m; }
   return hi;
@@ -2409,7 +2409,8 @@ function mixSafe(t, sm, an, raid, off = []) {
     if (na === 1) { const k = n.findIndex(x => x); if (T[k].a < LONE_MIN) return false; }
     const D = (Di * ai + Dc * ac) / A; if (!(A > D)) return false; if (!D) return true;
     const K = kOf(na + nd), x = Math.pow(D / A, K), la = raid ? x / (1 + x) : x;
-    return mx * la < 0.5;
+    const ma = Math.max(0, ...an), lo = raid ? 1 - 1 / (1 + x) : 0; // animali che restano vivi nella razzia
+    return mx * la < 0.5 && ma * lo < 0.5;
   };
   const cost = () => { let s = 0; for (let k = 0; k < T.length; k++) s += n[k] * T[k].c; return s; };
   let best = null, bc = Infinity; const M = T.length > 5 ? 8 : 10;
@@ -2435,7 +2436,7 @@ function mixSafe(t, sm, an, raid, off = []) {
 function calcO() {
   OZ.an = UN[3].map((_, i) => Math.max(0, Math.round(val('oA' + i)))); OZ.t = +$('oTr').value; OZ.u1 = +$('oU1').value; OZ.u2 = +$('oU2').value;
   OZ.n1 = Math.max(0, Math.round(val('oN1'))); OZ.n2 = Math.max(0, Math.round(val('oN2'))); OZ.sm = clamp(Math.round(val('oSm')), 0, 20);
-  OZ.h = $('oH').checked; OZ.hs = Math.max(0, val('oHs')); OZ.hc = $('oHc').value; OZ.md = $('oMd').value;
+  OZ.h = $('oH').checked; OZ.hs = Math.max(0, val('oHs')); OZ.hc = $('oHc').value; OZ.md = 'r';
   try { localStorage.setItem('sp-travcalc-oasi', JSON.stringify(OZ)); } catch (e) {}
   const an = OZ.an, nd = add(an), raid = OZ.md === 'r', t = OZ.t, out = $('oOut');
   const side = [];
@@ -2456,10 +2457,10 @@ function calcO() {
       '<div><b>' + N(xp) + '</b><span>esperienza per l\'eroe' + (hero ? '' : ' (se c\'è)') + '</span></div>' +
       (cost ? '<div><b class="warn">' + N(cost) + '</b><span>risorse perse in truppe</span></div>' : '') +
       '</div>';
-    if (raid && b.win && nd) html += '<p class="note">Con la razzia restano vivi ' + N(nd - add(killed)) + ' animali: per liberare l\'oasi serve un attacco normale.</p>';
+    if (raid && b.win && nd) html += nd - add(killed) ? '<p class="note warn">Restano vivi ' + N(nd - add(killed)) + ' animali: per liberare l\'oasi servono più truppe o un\'altra razzia.</p>' : '<p class="note ok">Uccidi tutti gli animali: l\'oasi resta libera.</p>';
   } else html += '<p class="note">Scegli le truppe che mandi per vedere com\'è la battaglia.</p>';
   const sug = fightUnits(t).map(i => { const n = minSafe(t, i, OZ.sm, an, raid), n1 = minSafe(t, i, OZ.sm, an, raid, 1); return n ? {i, n, c: n * sum(U(t, i).c), n1, c1: n1 * sum(U(t, i).c)} : null; }).filter(Boolean).sort((x, y) => x.c1 - y.c1);
-  html += '<h3 class="sub" style="margin-top:22px">Cosa mandare per perdere poco o niente</h3>' +
+  html += '<h3 class="sub" style="margin-top:22px">Cosa mandare per liberare l\'oasi perdendo poco o niente</h3>' +
     '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Truppa</th><th>Ne perdi al massimo 1</th><th>Costo</th><th>Non ne perdi nessuna</th><th>Costo</th></tr></thead><tbody>' +
     sug.map((s, k) => '<tr' + (k === 0 ? ' class="hi"' : '') + '><td>' + esc(it(UN[t][s.i])) + '</td><td>' + N(s.n1) + '</td><td>' + N(s.c1) + '</td><td>' + N(s.n) + '</td><td>' + N(s.c) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<p class="note">Per non perdere proprio nessuna truppa ne servono molte di più: spesso conviene accettare di perderne una.</p>';
@@ -2468,12 +2469,12 @@ function calcO() {
     const better = mx.mix.length > 1 && (!single || mx.c < single.c);
     html += '<h3 class="sub" style="margin-top:22px">Truppe miste: nessuna perdita</h3>' +
       '<div class="kc" style="margin-top:12px"><b>' + mx.mix.map(x => N(x.n) + ' ' + esc(it(UN[t][x.i]))).join(' + ') + '</b><br>' +
-      '<span class="cap">' + (raid ? 'Razzia' : 'Attacco normale') + ' senza perdere nessuna truppa · costo ' + N(mx.c) + (single ? (better ? ' invece di ' + N(single.c) + ' con ' + N(single.n) + ' ' + esc(it(UN[t][single.i])) : '') : '') + '</span></div>' +
+      '<span class="cap">' + (raid ? 'Razzia' : 'Attacco normale') + ' che uccide tutti gli animali senza perdere nessuna truppa · costo ' + N(mx.c) + (single ? (better ? ' invece di ' + N(single.c) + ' con ' + N(single.n) + ' ' + esc(it(UN[t][single.i])) : '') : '') + '</span></div>' +
       '<p class="note">Funziona perché il gioco arrotonda le perdite <b>per ogni tipo di truppa</b>: se per un tipo il calcolo dà meno di mezza truppa, quel tipo non perde niente. Con 1 o pochi soldati per tipo le perdite si arrotondano a zero, mentre con tanti soldati dello stesso tipo arriva a 1. ' + (better ? '' : 'Qui mescolare non fa risparmiare: va bene anche la truppa singola della tabella.') + '</p>';
   }
   if (OZ.h && OZ.hs > 0) {
     const hb = battle([{a: OZ.hs, inf: OZ.hc === '0', n: 1}], an, raid);
-    html += '<p class="note">Con <b>l\'eroe da solo</b> (forza ' + N(OZ.hs) + '): ' + (hb.win ? 'vince e perde circa il ' + N(Math.min(99, hb.la * 100)) + '% di salute' + (raid ? '' : ', prendendo ' + N(add(an.map((n, i) => n * ANI_UP[i]))) + ' di esperienza') + '.' : '<span class="warn">perde e muore</span>.') + '</p>';
+    html += '<p class="note">Con <b>l\'eroe da solo</b> (forza ' + N(OZ.hs) + '): ' + (hb.win ? 'vince e perde circa il ' + N(Math.min(99, hb.la * 100)) + '% di salute' + (', uccide ' + N(add(an.map(n => hb.ld >= 1 ? n : Math.round(n * hb.ld)))) + ' animali su ' + N(nd) + ' e prende ' + N(add(an.map((n, i) => (hb.ld >= 1 ? n : Math.round(n * hb.ld)) * ANI_UP[i]))) + ' di esperienza') + '.' : '<span class="warn">perde e muore</span>.') + '</p>';
   }
   html += '<ul class="note" style="padding-left:18px;display:grid;gap:4px">' +
     '<li>Calcolo con le formule di battaglia di kirilloid: le perdite reali possono variare di una truppa per gli arrotondamenti.</li>' +
