@@ -634,12 +634,12 @@ td.nm.fz{text-align:left;min-width:170px;max-width:240px}td.nm.fz small.adv{colo
 
 <section id="deposito">
   <div class="card ctl">
-    <p class="req" style="margin:0">Quando si riempiono magazzino e granaio? Incolla le pagine del <b>Riepilogo villaggi</b> del gioco (schede <b>Risorse</b>, <b>Produzione</b>, <b>Capacità</b> e <b>Truppe → Proprie truppe</b>) oppure scrivi i numeri a mano nella tabella.</p>
+    <p class="req" style="margin:0">Quando si riempiono magazzino e granaio? Incolla le pagine del <b>Riepilogo villaggi</b> del gioco (schede <b>Risorse</b>, <b>Produzione</b>, <b>Capacità</b> e <b>Truppe → Truppe nei villaggi</b>) oppure scrivi i numeri a mano nella tabella.</p>
     <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div><label for="dTr">Scheda «Risorse»</label><textarea id="dTr" class="ta" rows="2" placeholder="Incolla la scheda Risorse"></textarea></div>
       <div><label for="dTp">Scheda «Produzione»</label><textarea id="dTp" class="ta" rows="2" placeholder="Incolla la scheda Produzione"></textarea></div>
       <div><label for="dTc">Scheda «Capacità»</label><textarea id="dTc" class="ta" rows="2" placeholder="Incolla la scheda Capacità"></textarea></div>
-      <div><label for="dTt">Scheda «Truppe → Proprie truppe»</label><textarea id="dTt" class="ta" rows="2" placeholder="Incolla la scheda Proprie truppe"></textarea></div>
+      <div><label for="dTt">Scheda «Truppe → Truppe nei villaggi»</label><textarea id="dTt" class="ta" rows="2" placeholder="Incolla la scheda Truppe nei villaggi"></textarea></div>
     </div>
     <div id="dMsg" class="note" style="margin:0"></div>
     <div class="scroll"><table class="dv"><thead><tr><th>Villaggio</th><th>Magazzino</th><th>Granaio</th><th>Legno</th><th>Argilla</th><th>Ferro</th><th>Grano</th><th>Prod. legno/h</th><th>Prod. argilla/h</th><th>Prod. ferro/h</th><th>Prod. grano/h</th><th>Grano alle truppe/h</th><th>Abitanti<br><small style="font-weight:400">1 grano/h a testa</small></th><th></th></tr></thead><tbody id="dRows"></tbody></table></div>
@@ -2527,7 +2527,7 @@ function parseVRows(txt, want) {
   return out;
 }
 function dRow(name) { let v = DP.v.find(x => x.name.trim() === name.trim()); if (!v) { if (DP.v.length === 1 && DP.v[0].name === 'Villaggio' && !DP.v[0].cw) { DP.v[0].name = name; v = DP.v[0]; } else { v = {name, cw: 0, cg: 0, r: [0, 0, 0, 0], p: [0, 0, 0, 0]}; DP.v.push(v); } } return v; }
-// scheda «Truppe → Proprie truppe»: per ogni villaggio nome, intestazione, numeri e «N all'ora» di grano;
+// scheda «Truppe → Truppe nei villaggi» (va bene anche «Proprie truppe»): per ogni villaggio nome, intestazione, numeri e «N all'ora» di grano;
 // in fondo la lista dei villaggi con le coordinate, che uso per prendere gli abitanti dal map.sql
 function parseTroopTab(txt) {
   const L = txt.replace(BIDX, '').replace(/[−–‒]/g, '-').replace(/\u00a0/g, ' ').split(/\r?\n/), out = [], xy = {};
@@ -2537,7 +2537,7 @@ function parseTroopTab(txt) {
       let k = j - 1; while (k >= 0 && (!L[k].trim() || /^[\d\s.,-]+$/.test(L[k].trim()))) k--; // numeri delle truppe
       if (k >= 0 && /\t/.test(L[k])) k--; // intestazione con i nomi delle truppe
       while (k >= 0 && !L[k].trim()) k--;
-      if (k >= 0) out.push({name: L[k].trim(), up: intOf(m[1])});
+      if (k >= 0) { const nm = L[k].trim(), o = out.find(x => x.name === nm); if (o) o.up += intOf(m[1]); else out.push({name: nm, up: intOf(m[1])}); }
       return;
     }
     const c = t.replace(/\s/g, '').match(/^\((-?\d+)\|(-?\d+)\)$/);
@@ -2548,7 +2548,7 @@ function parseTroopTab(txt) {
 function dImportTroops() {
   const txt = $('dTt').value; if (!txt.trim()) return;
   const {rows, xy} = parseTroopTab(txt);
-  if (!rows.length) { $('dMsg').innerHTML = '<span class="warn">Non riesco a leggere la scheda «Proprie truppe». Apri <b>Riepilogo del villaggio → Truppe → Proprie truppe</b>, seleziona tutta la pagina e incollala.</span>'; return; }
+  if (!rows.length) { $('dMsg').innerHTML = '<span class="warn">Non riesco a leggere la scheda «Truppe nei villaggi». Apri <b>Riepilogo del villaggio → Truppe → Truppe nei villaggi</b>, seleziona tutta la pagina e incollala.</span>'; return; }
   const now = Date.now(); let pops = 0;
   rows.forEach(r => {
     const v = dRow(r.name); v.r = dState(v, now).map(s => Math.round(s.cur)); v.t0 = now; v.ct = r.up;
@@ -2618,8 +2618,8 @@ function dRender() {
       '</tbody></table></div>';
   }
   html += '<ul class="note" style="padding-left:18px;display:grid;gap:4px"><li>Le risorse scritte valgono da quando le hai inserite: l\'app le fa crescere con la produzione. Se nel frattempo spendi o ricevi risorse, aggiorna i numeri o premi «Riparti da adesso».</li>' +
-    '<li>La scheda Produzione del gioco dà il grano <b>senza</b> togliere quello che mangiano truppe e abitanti. Incolla la scheda «Proprie truppe» per il grano delle truppe; gli abitanti l\'app li prende dalla mappa (1 grano all\'ora a testa). Se il grano netto è negativo ti dice quando finisce.</li>' +
-    '<li>Le truppe in rinforzo in un altro villaggio le sfama quel villaggio: se ne hai, correggi il numero a mano.</li>' +
+    '<li>La scheda Produzione del gioco dà il grano <b>senza</b> togliere quello che mangiano truppe e abitanti. Incolla la scheda «Truppe nei villaggi» per il grano delle truppe (conta anche quelle in giro a razziare, che mangiano dal loro villaggio); gli abitanti l\'app li prende dalla mappa (1 grano all\'ora a testa). Se il grano netto è negativo ti dice quando finisce.</li>' +
+    '<li>Quando addestri, perdi o sposti truppe, incolla di nuovo la scheda: il consumo cambia.</li>' +
     '<li>L\'avviso suona solo con la pagina aperta. Con l\'avviso attivo il conto alla rovescia compare anche nel titolo della scheda del browser.</li></ul>';
   $('dOut').innerHTML = html;
 }
