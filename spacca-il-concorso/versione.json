@@ -1,12 +1,12 @@
 {
-  "versioneDati": 19,
+  "versioneDati": 21,
   "file": "dati.json",
   "richiedeMotore": 2,
-  "impronta": "f9c94e2486d2b39b",
+  "impronta": "6ebd4a0cc85fbbc2",
   "avviso": {
-    "id": "docenti-2027",
-    "testo": "Concorso docenti 2027: 13.868 posti tra infanzia, primaria e secondaria. Domande su inPA entro il 30 dicembre. Allenati con la prova ufficiale da 50 quiz!",
-    "concorso": "docenti-primaria",
+    "id": "docenti-2027-uff",
+    "testo": "Concorso docenti 2027, domande entro il 30 dicembre. Novità: le 450 domande ufficiali delle prove 2025, con la spiegazione di ogni risposta!",
+    "concorso": "docenti-primaria-ufficiali",
     "scadenza": "2026-12-30"
   }
 }
