@@ -31,6 +31,7 @@ SPC.materie([
   { id: 'diritto-pa',        nome: 'Diritto pubblico e PA', icona: '🏛️', colore: '#9ad1c9' },
   { id: 'situazionali',      nome: 'Quesiti situazionali', icona: '🤝', colore: '#c3b6ff' },
   { id: 'diritto-tributario', nome: 'Diritto tributario', icona: '🧾', colore: '#b8e986' },
+  { id: 'immigrazione-asilo', nome: 'Immigrazione e asilo', nomeInFrase: 'immigrazione e asilo', icona: '🌍', colore: '#8fc4ff' },
   { id: 'ordinamento-interno', nome: 'Ordinamento del Ministero dell\'Interno', nomeInFrase: 'ordinamento del Ministero dell\'Interno', icona: '🏢', colore: '#9fc5ff' },
   // prova di inglese «Reading and Use of English» (Accademia Militare): domande raggruppate per testo (campo «brano»)
   { id: 'eng-cloze',    nome: 'Inglese · Multiple Choice Cloze', nomeInFrase: 'multiple choice cloze', icona: '🧩', colore: '#ffcf9e' },

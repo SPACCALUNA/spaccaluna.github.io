@@ -28,7 +28,8 @@ SPC.concorso({
     ['Posti', '347 autorizzati dal DPCM del 2 luglio 2026 (diploma)'],
     ['Bando', 'non ancora pubblicato: segui inPA e il sito dell\'ente'],
     ['Prova', 'STIMA sul modello RIPAM: 40 quiz in 60 minuti, soglia 21/30'],
-    ['Attenzione', 'struttura e materie si aggiornano appena esce il bando']
+    ['Attenzione', 'struttura e materie si aggiornano appena esce il bando'],
+    ['Non confondere', 'con il bando del 29 dicembre 2026 per 317 posti a tempo determinato: ha un capitolo suo']
   ],
   linkUfficiale: 'https://www.interno.gov.it',
 

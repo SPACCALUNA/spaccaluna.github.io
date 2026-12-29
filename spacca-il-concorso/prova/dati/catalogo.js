@@ -5,7 +5,7 @@
    versioneDati: aumentala di 1 ogni volta che cambi le domande,
    così il telefono ricarica i file aggiornati. */
 SPC.catalogo({
-  versioneDati: 23,
+  versioneDati: 24,
   cartella: 'dati/',
 
   // 0) impostazioni generali (email per le segnalazioni, versione)
@@ -31,6 +31,7 @@ SPC.catalogo({
     'concorsi/carabinieri-marescialli.js',
     'concorsi/pa-assistenti.js',
     'concorsi/ade-assistenti.js',
+    'concorsi/interno-317-commissioni.js',
     'concorsi/interno-assistenti.js',
     'concorsi/carabinieri-ausiliari.js',
     'concorsi/esercito-accademia.js',
@@ -63,6 +64,7 @@ SPC.catalogo({
     'domande/situazionali.js',
     'domande/diritto-tributario.js',
     'domande/ordinamento-interno.js',
+    'domande/immigrazione-asilo.js',
     'domande/arma-carabinieri.js',
     'domande/inglese-accademia.js',
     'domande/cultura-generale.js',
