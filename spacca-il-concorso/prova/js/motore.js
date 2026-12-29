@@ -40,7 +40,7 @@
 
   /* ---------- Registrazione dei dati ---------- */
 
-  var SPC = { VERSIONE_MOTORE: 4, DB: DB, mescola: mescola };
+  var SPC = { VERSIONE_MOTORE: 5, DB: DB, mescola: mescola };
 
   SPC.catalogo = function (c) { DB.catalogo = c; };
 
@@ -184,6 +184,7 @@
         if (ids[d.id]) err.push('id ripetuto: ' + d.id); ids[d.id] = 1;
         if (!d.testo || !Array.isArray(d.opzioni) || d.opzioni.length < 2) err.push(d.id + ': testo o opzioni mancanti');
         else if (typeof d.esatta !== 'number' || d.esatta < 0 || d.esatta >= d.opzioni.length || d.esatta % 1) err.push(d.id + ': esatta non valida');
+        else if (d.neutra != null && (typeof d.neutra !== 'number' || d.neutra < 0 || d.neutra >= d.opzioni.length || d.neutra % 1 || d.neutra === d.esatta)) err.push(d.id + ': neutra non valida');
       });
     });
     p.concorsi.forEach(function (c) {
@@ -512,19 +513,33 @@
     };
   };
 
+  /* Punteggio di una materia (dal motore 5): prova.punteggioMaterie può dare a una materia regole sue,
+     es. situazionali RIPAM { esatta: 0.75, neutra: 0.375, errata: 0, omessa: 0 }.
+     «neutra» vale per le domande che hanno il campo neutra (indice della risposta neutra). */
+  SPC.punteggioDi = function (c, materia) {
+    var base = (c && c.prova && c.prova.punteggio) || { esatta: 1, errata: 0, omessa: 0 },
+        pm = c && c.prova && c.prova.punteggioMaterie && c.prova.punteggioMaterie[materia];
+    if (!pm) return base;
+    return { esatta: pm.esatta != null ? pm.esatta : base.esatta, errata: pm.errata != null ? pm.errata : base.errata,
+             omessa: pm.omessa != null ? pm.omessa : base.omessa, neutra: pm.neutra };
+  };
+  SPC.eNeutra = function (d, scelta) { return scelta !== null && d.neutra != null && scelta === d.neutra; };
+
   SPC.chiudiSessione = function (s) {
-    var c = DB.concorsi[s.concorso], pt = (c.prova && c.prova.punteggio) || { esatta: 1, errata: 0, omessa: 0 };
-    var r = { esatte: 0, errate: 0, omesse: 0, punti: 0, perMateria: {} };
+    var c = DB.concorsi[s.concorso];
+    var r = { esatte: 0, errate: 0, neutre: 0, omesse: 0, punti: 0, max: 0, perMateria: {} };
     s.voci.forEach(function (v) {
       var m = r.perMateria[v.d.materia] || (r.perMateria[v.d.materia] = { n: 0, esatte: 0 });
-      m.n++;
+      var pt = SPC.punteggioDi(c, v.d.materia);
+      m.n++; r.max += pt.esatta;
       if (v.scelta === null) { r.omesse++; r.punti += pt.omessa; }
       else if (v.scelta === v.d.esatta) { r.esatte++; m.esatte++; r.punti += pt.esatta; }
+      else if (pt.neutra != null && SPC.eNeutra(v.d, v.scelta)) { r.errate++; r.neutre++; r.punti += pt.neutra; }
       else { r.errate++; r.punti += pt.errata; }
       if (v.scelta !== null && s.modo === 'simulazione') SPC.registra(v.d.id, v.scelta === v.d.esatta);
     });
     r.punti = Math.round(r.punti * 100) / 100;
-    r.max = s.voci.length * pt.esatta;
+    r.max = Math.round(r.max * 100) / 100;
     s.inCorso = false; s.esito = r;
     if (s.modo === 'simulazione' && s.voci.length) {
       salvaStorico(s.concorso, { data: Date.now(), punti: r.punti, max: r.max, n: s.voci.length });

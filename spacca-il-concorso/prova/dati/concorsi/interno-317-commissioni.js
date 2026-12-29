@@ -6,7 +6,7 @@
    territoriale: un solo profilo e una sola regione (15 regioni; Lazio 18 F + 7 A).
    Prova unica scritta al computer, niente preselezione né orale: 40 quesiti in 60 minuti, soglia 21/30.
    25 sulle materie (+0,75 / -0,25 / 0), 7 di logica e ragionamento critico-verbale (+0,75 / -0,25 / 0),
-   8 situazionali (+0,75 più efficace, +0,375 neutra, 0 meno efficace: nell'app conta solo la più efficace).
+   8 situazionali (+0,75 più efficace, +0,375 neutra, 0 meno efficace: con punteggioMaterie dal motore 5; le app fino alla 1.3 contano solo la più efficace).
    Materie: diritto costituzionale, amministrativo (procedimento, accesso), diritto dell'immigrazione
    (anche Patto UE migrazione e asilo), reati contro la PA, ordinamento del Ministero dell'Interno,
    inglese (B1 funzionari, A2 assistenti), informatica. Per gli assistenti alcune materie «a livello di elementi».
@@ -35,7 +35,7 @@ SPC.concorso({
     ['Dove', 'Commissioni territoriali per la protezione internazionale in 15 regioni: si sceglie un solo profilo e una sola regione'],
     ['Domande', 'su inPA entro il 28 gennaio 2027, ore 23:59 (quota 10 euro)'],
     ['Prova', 'unica prova scritta al computer, senza preselezione né orale: 40 quiz in 60 minuti, soglia 21/30'],
-    ['Quiz', '25 sulle materie e 7 di logica (+0,75 / −0,25), 8 situazionali (nell\'app conta solo la risposta più efficace)'],
+    ['Quiz', '25 sulle materie e 7 di logica (+0,75 / −0,25), 8 situazionali (+0,75 la più efficace, +0,375 la neutra, nessuna penalità)'],
     ['Attenzione', 'la divisione dei 25 quiz tra le materie è una nostra stima: il bando indica solo le materie']
   ],
   linkUfficiale: 'https://www.inpa.gov.it',
@@ -45,6 +45,8 @@ SPC.concorso({
     domande: 40,
     minuti: 60,
     punteggio: { esatta: 0.75, errata: -0.25, omessa: 0 },
+    // dal motore 5 (app 1.4): situazionali come RIPAM, risposta neutra a metà punteggio e nessuna penalità
+    punteggioMaterie: { situazionali: { esatta: 0.75, neutra: 0.375, errata: 0, omessa: 0 } },
     composizione: [
       { materia: 'immigrazione-asilo',  n: 8 },
       { materia: 'diritto-pa',          n: 6 },
@@ -67,6 +69,6 @@ SPC.concorso({
     'informatica': 'Informatica e tecnologie della comunicazione.',
     'logica': 'Ragionamento logico e numerico.',
     'ragionamento-verbale': 'Ragionamento critico-verbale: comprensione di brani e deduzioni.',
-    'situazionali': 'Comportamento organizzativo: nel concorso ogni risposta vale un punteggio diverso (più efficace, neutra, meno efficace); qui conta solo la più efficace.'
+    'situazionali': 'Comportamento organizzativo: ogni risposta vale un punteggio diverso (+0,75 la più efficace, +0,375 la neutra, 0 la meno efficace, nessuna penalità). Dall\'app 1.4 la simulazione conta anche le risposte neutre.'
   }
 });

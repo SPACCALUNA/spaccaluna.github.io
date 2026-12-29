@@ -38,6 +38,8 @@ SPC.concorso({
     domande: 40,
     minuti: 60,
     punteggio: { esatta: 0.75, errata: -0.25, omessa: 0 },
+    // dal motore 5 (app 1.4): situazionali come RIPAM, risposta neutra a metà punteggio e nessuna penalità
+    punteggioMaterie: { situazionali: { esatta: 0.75, neutra: 0.375, errata: 0, omessa: 0 } },
     composizione: [
       { materia: 'diritto-pa',   n: 25 },
       { materia: 'logica',       n: 7 },
@@ -48,6 +50,6 @@ SPC.concorso({
   programma: {
     'diritto-pa': 'Costituzione e pubblica amministrazione, procedimento amministrativo (legge 241/1990), accesso e trasparenza, pubblico impiego e Codice di comportamento, anticorruzione e reati contro la PA, privacy (GDPR), amministrazione digitale, contratti pubblici.',
     'logica': 'Ragionamento logico-deduttivo (7 domande nel modello RIPAM).',
-    'situazionali': 'Comportamento organizzativo: come reagire in situazioni di lavoro. Nella prova vera ogni risposta vale un punteggio diverso (0,75 / 0,375 / 0); qui conta solo la più efficace.'
+    'situazionali': 'Comportamento organizzativo: ogni risposta vale un punteggio diverso (+0,75 la più efficace, +0,375 la neutra, 0 la meno efficace, nessuna penalità). Dall\'app 1.4 la simulazione conta anche le risposte neutre.'
   }
 });

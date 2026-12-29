@@ -21,7 +21,7 @@
      link/linkTesto: link a un sito esterno (meglio evitarlo: porta l'utente fuori dall'app).
      L'id serve a ricordare se l'utente l'ha chiuso: per un avviso nuovo usa un id nuovo. */
 SPC.impostazioni({
-  versioneApp: '1.3',
+  versioneApp: '1.4',
   emailSegnalazioni: 'spaccaluna.software@gmail.com',
   urlDati: 'https://spaccaluna.github.io/spacca-il-concorso/',
   linkStore: 'https://play.google.com/store/apps/details?id=it.spaccaluna.spaccailconcorso',

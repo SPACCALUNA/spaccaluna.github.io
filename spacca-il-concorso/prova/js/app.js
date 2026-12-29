@@ -230,7 +230,7 @@
     t += barraFiltri();
     t += '<div id="risultati">' + contenutoHome() + '</div>';
     setTimeout(aggiornaPosizioneHome, 0);
-    t += '<div class="pie"><button class="link" data-info>Info e note legali</button> · <button class="link" data-privacy>Privacy</button>' +
+    t += '<div class="pie"><button class="link" data-fonti>Da dove vengono le domande?</button><br><button class="link" data-info>Info e note legali</button> · <button class="link" data-privacy>Privacy</button>' +
       '<div class="brandRow"><span class="moon">🌙</span><span class="nameTxt">Spaccaluna Software</span></div>' +
       '<div style="margin-top:6px">© 2026 SPACCALUNA Software · Spacca il Concorso</div></div>';
     $app.innerHTML = t;
@@ -321,6 +321,7 @@
     t += '<div class="nota" style="text-align:center">App non ufficiale, non affiliata all\'ente del concorso' + (c.sottotitolo ? ' (' + esc(c.sottotitolo.split('·')[0].trim()) + ')' : '') +
       '. Per bando, date e requisiti fa fede solo il sito ufficiale' +
       (c.linkUfficiale ? ': <a style="color:var(--azzurro)" href="' + esc(c.linkUfficiale) + '" target="_blank" rel="noopener">' + esc(c.linkUfficiale.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : '') + '.</div>';
+    t += '<div style="text-align:center;margin-top:4px"><button class="link" style="color:var(--azzurro);text-decoration:underline;background:none;border:0;font-size:12px;padding:6px" data-fonti>Da dove vengono le domande?</button></div>';
 
     $app.innerHTML = t;
     $app.dataset.concorso = c.id;
@@ -364,6 +365,7 @@
         '<span class="let">' + LETTERE[k] + '</span><span>' + esc(d.opzioni[orig]) + '</span></button>';
     });
     if (rivelata && v.xp) t += '<div class="xp-piu">+' + v.xp + ' XP</div>';
+    if (rivelata && SPC.eNeutra(d, v.scelta)) t += '<div class="nota" style="margin:8px 0">≈ Hai scelto la risposta «neutra»: non è la più efficace, ma nei concorsi RIPAM vale metà punteggio.</div>';
     if (rivelata && d.spiegazione) t += '<div class="spiega">💡 ' + esc(d.spiegazione) + '</div>';
 
     t += '<div class="nav">';
@@ -467,8 +469,16 @@
         '</div><div class="det">' + x.esatte + ' / ' + x.n + ' esatte</div><div class="barra"><i style="width:' + p + '%;background:' + esc(m.colore || '#8fd6ff') + '"></i></div></span></div>';
     });
     t += '</div>';
-    if (sim && c.prova && c.prova.punteggio) t += '<div class="nota" style="margin-bottom:12px">Punteggio: +' + numIt(c.prova.punteggio.esatta) + ' esatta, ' +
-      numIt(c.prova.punteggio.errata) + ' errata, ' + numIt(c.prova.punteggio.omessa) + ' omessa (come da bando).</div>';
+    if (sim && c.prova && c.prova.punteggio) {
+      var pmat = c.prova.punteggioMaterie || {}, extra = '';
+      Object.keys(pmat).forEach(function (k) {
+        var q = SPC.punteggioDi(c, k), mm = DB.materie[k] || {};
+        extra += '<br>' + esc(mm.nome || k) + ': +' + numIt(q.esatta) + ' più efficace' + (q.neutra != null ? ', +' + numIt(q.neutra) + ' neutra' : '') + ', ' + numIt(q.errata) + ' meno efficace.';
+      });
+      t += '<div class="nota" style="margin-bottom:12px">Punteggio: +' + numIt(c.prova.punteggio.esatta) + ' esatta, ' +
+        numIt(c.prova.punteggio.errata) + ' errata, ' + numIt(c.prova.punteggio.omessa) + ' omessa (come da bando).' + extra +
+        (r.neutre ? '<br>Risposte neutre: ' + r.neutre + ' (contate tra le errate, ma con mezzo punto).' : '') + '</div>';
+    }
     t += bloccoPremio(S.premio);
     t += '<button class="btn oro" data-sfida="esito">📣 Sfida un amico</button>';
     t += '<button class="btn vetro" data-rivedi>Rivedi le risposte</button>';
@@ -493,6 +503,7 @@
       braPrec = d.brano || null;
       t += '<div class="rev"><div class="q">' + (i + 1) + '. ' + esc(d.brano ? pz.domanda : d.testo) + '</div>';
       if (v.scelta === null) t += '<div class="om">— Nessuna risposta</div>';
+      else if (!ok && SPC.eNeutra(d, v.scelta)) t += '<div class="om">≈ ' + esc(d.opzioni[v.scelta]) + ' (risposta neutra)</div>';
       else if (!ok) t += '<div class="ko">✗ ' + esc(d.opzioni[v.scelta]) + '</div>';
       t += '<div class="ok">✓ ' + esc(d.opzioni[d.esatta]) + '</div>';
       if (d.spiegazione) t += '<div class="nota">💡 ' + esc(d.spiegazione) + '</div>';
@@ -770,6 +781,21 @@
       '<div class="blocco privacy">' + P.html + '</div>';
   }
 
+  /* ---------- DA DOVE VENGONO LE DOMANDE (dalla 1.4) ---------- */
+  function apriFonti() {
+    var h = '<h3>Da dove vengono le domande?</h3>' +
+      '<p>Quasi tutte le domande dell\'app sono <b style="color:var(--testo)">scritte da noi</b> per allenarsi: seguono i programmi dei bandi ufficiali ' +
+      'e il modo in cui sono fatte le prove (numero di quiz, tempo, punteggio, penalità). Non sono le domande che usciranno all\'esame, ' +
+      'e nessuna app può saperle in anticipo.</p>' +
+      '<p>Fanno eccezione i capitoli <b style="color:var(--testo)">«Prove ufficiali»</b>: lì trovi le domande uscite davvero nelle prove passate, ' +
+      'pubblicate dall\'ente. Le risposte sono quelle ufficiali e nella spiegazione è indicata la fonte (concorso, prova e numero della domanda).</p>' +
+      '<p>Le spiegazioni sono sempre nostre. Le norme cambiano spesso: aggiorniamo le domande quando escono leggi e bandi nuovi. ' +
+      'Se trovi un errore usa «Segnala un errore» sotto la domanda: lo correggiamo.</p>' +
+      '<p class="nota">Spacca il Concorso non è un\'app ufficiale e non è affiliata a nessun ente. Per bandi, date e requisiti fanno fede solo i siti ufficiali.</p>' +
+      '<button class="btn vetro" data-m="chiudi">Chiudi</button>';
+    modale(h, {});
+  }
+
   /* ---------- INFO ---------- */
   var tocchiVersione = 0;
   function apriInfo() {
@@ -787,10 +813,12 @@
       (ant && nNasc ? '<p class="nota" style="margin:0 0 6px">👁 Anteprima attiva: vedi anche ' + plur(nNasc, 'concorso nascosto', 'concorsi nascosti') + ' (' + plur(Object.keys(DB.perId).length, 'domanda', 'domande') + ' in tutto).</p>' : '') +
       (DB.errori.length ? '<div class="errori-dati">' + esc(DB.errori.join('\n')) + '</div>' : '<p style="margin:0;color:var(--ok)">Nessun errore nei dati ✓</p>') +
       '<p style="font-size:12px;margin-top:14px" data-m="versione">Versione ' + esc(SPC.CONFIG.versioneApp) + ' · dati v' + ((DB.catalogo && DB.catalogo.versioneDati) || 1) + '<br>© 2026 SPACCALUNA Software</p>' +
+      '<button class="btn vetro" data-m="fonti">❓ Da dove vengono le domande?</button>' +
       '<button class="btn vetro" data-m="privacy">🔒 Informativa sulla privacy</button>' +
       '<button class="btn vetro" data-m="chiudi">Chiudi</button>';
     modale(h, {
       privacy: function () { chiudiModale(); vai('#privacy'); },
+      fonti: function () { apriFonti(); },
       versione: function () {
         tocchiVersione++;
         if (tocchiVersione < 5) return;
@@ -812,6 +840,7 @@
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.hasAttribute('data-back')) { history.back(); return; }
     if (b.hasAttribute('data-info')) { apriInfo(); return; }
+    if (b.hasAttribute('data-fonti')) { apriFonti(); return; }
     if (b.hasAttribute('data-cat')) { vai('#cat/' + b.getAttribute('data-cat')); return; }
     if (b.hasAttribute('data-filtro')) { apriFiltro(b.getAttribute('data-filtro')); return; }
     if (b.hasAttribute('data-azzera-filtri')) { filtri = {}; salvaFiltri(); render(); return; }

@@ -37,6 +37,8 @@ SPC.concorso({
     domande: 40,
     minuti: 60,
     punteggio: { esatta: 0.75, errata: -0.25, omessa: 0 },
+    // dal motore 5 (app 1.4): situazionali come RIPAM, risposta neutra a metà punteggio e nessuna penalità
+    punteggioMaterie: { situazionali: { esatta: 0.75, neutra: 0.375, errata: 0, omessa: 0 } },
     composizione: [
       { materia: 'diritto-pa',   n: 10 },
       { materia: 'diritto-tributario', n: 15 },
@@ -48,6 +50,6 @@ SPC.concorso({
   programma: {
     'diritto-pa': 'Materie comuni ai concorsi da assistente: procedimento amministrativo, pubblico impiego, trasparenza, privacy, reati contro la PA.',
     'diritto-tributario': 'Principi costituzionali, IRPEF, IVA, altre imposte e tributi locali, adempimenti, accertamento, riscossione e contenzioso tributario.',
-    'situazionali': 'Comportamento organizzativo; nei concorsi RIPAM ogni risposta vale un punteggio diverso, qui conta solo la più efficace.'
+    'situazionali': 'Comportamento organizzativo: ogni risposta vale un punteggio diverso (+0,75 la più efficace, +0,375 la neutra, 0 la meno efficace, nessuna penalità). Dall\'app 1.4 la simulazione conta anche le risposte neutre.'
   }
 });
